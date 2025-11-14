@@ -1,0 +1,54 @@
+# --- 1. Despliegue del Backend (API) ---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend-deployment
+  namespace: retrogamecloud
+spec:
+  replicas: 2 # Corremos 2 copias para alta disponibilidad
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      containers:
+        - name: backend
+          # ⚠️ Esta es la ruta de imagen que esperamos
+          image: ghcr.io/retrogamecloud/database:latest
+          # Para pruebas locales, no intentes descargar la imagen
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 3000
+          env:
+            - name: PORT
+              value: "3000"
+            - name: NODE_ENV
+              value: "production"
+            - name: DATABASE_URL
+              # El Service 'postgres-db' (del archivo 01) resuelve a la IP de la BD
+              value: "postgresql://gamecloud:gamecloud@postgres-db:5432/retrogamecloud"
+          readinessProbe:
+            httpGet:
+              path: /health # Asumiendo que tienes una ruta raíz. Cambia si es /health
+              port: 3000
+            initialDelaySeconds: 10
+            periodSeconds: 5
+
+---
+# --- 2. Servicio Interno para el Backend ---
+apiVersion: v1
+kind: Service
+metadata:
+  # Este nombre DEBE COINCIDIR con el 'url' en kong.yml
+  name: gamehub-database-service
+  namespace: retrogamecloud
+spec:
+  selector:
+    app: backend # Apunta a los pods con la etiqueta 'app: backend'
+  ports:
+    - protocol: TCP
+      port: 3000       # El puerto que Kong busca
+      targetPort: 3000 # El puerto del contenedor

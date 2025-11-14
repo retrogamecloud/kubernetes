@@ -1,0 +1,143 @@
+# --- 1. Configuración de Kong (¡LA VERSIÓN FINAL!) ---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kong-config
+  namespace: retrogamecloud
+data:
+  kong.yml: |
+    _format_version: "3.0"
+
+    services:
+      # --- Servicio de Backend (API) ---
+      # ¡IMPORTANTE! Las rutas de la API deben ir PRIMERO
+      - name: database-service
+        url: http://gamehub-database-service:3000
+        routes:
+          # --- RUTAS /api/* ---
+          - name: api-routes
+            paths:
+              - /api/
+            strip_path: false
+            
+          # --- RUTAS SIN /api ---
+          - name: root-auth-routes
+            paths:
+              - /auth/
+            strip_path: false
+          - name: root-scores-route # Para el app.post('/')
+            paths:
+              - /
+            methods:
+              - POST
+            strip_path: false
+          
+          # --- Arreglo para GET /games (Rankings) ---
+          - name: games-ranking-route
+            paths:
+              - /games/ # <-- ¡AÑADIDA BARRA!
+            methods:
+              - GET
+            strip_path: false
+
+        # Plugin de CORS (¡corregido!) aplicado a TODAS las rutas de este servicio
+        plugins:
+          - name: cors
+            config:
+              origins: ["*"]
+              methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"]
+              headers: ["Accept", "Authorization", "Content-Type"]
+              exposed_headers: ["X-Auth-Token"]
+              credentials: true
+              max_age: 3600
+              preflight_continue: false # <-- ¡LA LÍNEA MÁGICA!
+
+      # --- Servicio del CDN (Juegos y Assets) ---
+      - name: cdn-service
+        url: http://cdn-service:80
+        routes:
+          - name: cdn-juegos
+            paths:
+              - /juegos/
+            strip_path: false
+          - name: cdn-img
+            paths:
+              - /img/
+            strip_path: false
+
+      # --- Servicio del Frontend (¡Acepta TODO lo demás!) ---
+      # ¡CRÍTICO! Esta ruta debe ser la ÚLTIMA en definirse.
+      # Maneja todo lo demás (/, /games.html, /retro.css, etc.)
+      - name: frontend-service
+        url: http://frontend-service:8081
+        routes:
+          - name: frontend-all-paths
+            paths:
+              - /
+            strip_path: false
+
+---
+# --- 2. Despliegue de Kong ---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kong-deployment
+  namespace: retrogamecloud
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: kong
+  template:
+    metadata:
+      labels:
+        app: kong
+    spec:
+      containers:
+        - name: kong
+          image: kong:alpine
+          ports:
+            - containerPort: 8000 # Proxy
+            - containerPort: 8001 # Admin
+          env:
+            - name: KONG_DATABASE
+              value: "off"
+            - name: KONG_DECLARATIVE_CONFIG
+              value: "/etc/kong/kong.yml"
+            - name: KONG_PROXY_ACCESS_LOG
+              value: /dev/stdout
+            - name: KONG_ADMIN_ACCESS_LOG
+              value: /dev/stdout
+            - name: KONG_PROXY_ERROR_LOG
+              value: /dev/stderr
+            - name: KONG_ADMIN_ERROR_LOG
+              value: /dev/stderr
+            - name: KONG_ADMIN_LISTEN
+              value: 0.0.0.0:8001
+            - name: KONG_PROXY_LISTEN
+              value: 0.0.0.0:8000
+          volumeMounts:
+            - name: kong-config-volume
+              mountPath: /etc/kong/
+              readOnly: true
+      volumes:
+        - name: kong-config-volume
+          configMap:
+            name: kong-config
+
+---
+# --- 3. Servicio Externo (LoadBalancer) ---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kong-service
+  namespace: retrogamecloud
+spec:
+  type: LoadBalancer
+  selector:
+    app: kong
+  ports:
+    - name: proxy
+      protocol: TCP
+      port: 80
+      targetPort: 8000
