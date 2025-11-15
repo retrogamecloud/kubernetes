@@ -1,0 +1,52 @@
+# --- 1. Despliegue del Frontend ---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend-deployment
+  namespace: retrogamecloud
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: frontend
+  template:
+    metadata:
+      labels:
+        app: frontend
+    spec:
+      imagePullSecrets:
+        - name: ghcr-secret
+      containers:
+        - name: frontend
+          # Imagen del frontend desde GHCR
+          image: ghcr.io/retrogamecloud/frontend:latest
+          # Descargar imagen si no existe localmente
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8081
+          env:
+            - name: PORT
+              value: "8081"
+            - name: NODE_ENV
+              value: "production"
+            # Hacemos que las URLs sean relativas a la raíz
+            # Kong se encargará de enrutarlas correctamente
+            - name: API_GATEWAY_URL
+              value: "/"
+            - name: CDN_BASE_URL
+              value: "/"
+
+---
+# --- 2. Servicio Interno para el Frontend ---
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend-service
+  namespace: retrogamecloud
+spec:
+  selector:
+    app: frontend
+  ports:
+    - protocol: TCP
+      port: 8081
+      targetPort: 8081

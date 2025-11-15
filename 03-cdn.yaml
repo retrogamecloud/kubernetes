@@ -1,0 +1,41 @@
+# --- 1. Despliegue del CDN ---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cdn-deployment
+  namespace: retrogamecloud
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: cdn
+  template:
+    metadata:
+      labels:
+        app: cdn
+    spec:
+      imagePullSecrets:
+        - name: ghcr-secret
+      containers:
+        - name: cdn
+          # Imagen del CDN desde GHCR
+          image: ghcr.io/retrogamecloud/gamescdn:latest
+          # Descargar imagen si no existe localmente
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 80
+
+---
+# --- 2. Servicio Interno para el CDN ---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cdn-service
+  namespace: retrogamecloud
+spec:
+  selector:
+    app: cdn
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 80
