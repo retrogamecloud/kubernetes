@@ -19,7 +19,7 @@ spec:
       containers:
         - name: backend
           # Imagen del backend desde GHCR
-          image: ghcr.io/retrogamecloud/database:latest
+          image: ghcr.io/retrogamecloud/backend:latest
           # Descargar imagen si no existe localmente
           imagePullPolicy: IfNotPresent
           ports:
