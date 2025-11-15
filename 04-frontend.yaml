@@ -14,10 +14,12 @@ spec:
       labels:
         app: frontend
     spec:
+      imagePullSecrets:
+        - name: ghcr-secret
       containers:
         - name: frontend
           # Imagen del frontend desde GHCR
-          image: ghcr.io/retrogamecloud/frontend/frontend:latest
+          image: ghcr.io/retrogamecloud/frontend:latest
           # Descargar imagen si no existe localmente
           imagePullPolicy: IfNotPresent
           ports:

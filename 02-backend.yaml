@@ -14,10 +14,12 @@ spec:
       labels:
         app: backend
     spec:
+      imagePullSecrets:
+        - name: ghcr-secret
       containers:
         - name: backend
           # Imagen del backend desde GHCR
-          image: ghcr.io/retrogamecloud/database/database:latest
+          image: ghcr.io/retrogamecloud/database:latest
           # Descargar imagen si no existe localmente
           imagePullPolicy: IfNotPresent
           ports:

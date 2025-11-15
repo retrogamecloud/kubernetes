@@ -93,10 +93,12 @@ spec:
       labels:
         app: kong
     spec:
+      imagePullSecrets:
+        - name: ghcr-secret
       containers:
         - name: kong
           # Imagen de Kong desde GHCR
-          image: ghcr.io/retrogamecloud/kong/kong:latest
+          image: ghcr.io/retrogamecloud/kong:latest
           # Descargar imagen si no existe localmente
           imagePullPolicy: IfNotPresent
           ports:

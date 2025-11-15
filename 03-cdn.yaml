@@ -14,10 +14,12 @@ spec:
       labels:
         app: cdn
     spec:
+      imagePullSecrets:
+        - name: ghcr-secret
       containers:
         - name: cdn
           # Imagen del CDN desde GHCR
-          image: ghcr.io/retrogamecloud/infrastructure/gamescdn:latest
+          image: ghcr.io/retrogamecloud/gamescdn:latest
           # Descargar imagen si no existe localmente
           imagePullPolicy: IfNotPresent
           ports:
