@@ -83,7 +83,7 @@ eval $(minikube docker-env -p gamehubk8s)
 
 # 2. Construye el Backend (API)
 cd database
-docker build -t ghcr.io/retrogamecloud/database:latest .
+docker build -t ghcr.io/retrogamecloud/backend:latest .
 cd ..
 
 # 3. Construye el Frontend
