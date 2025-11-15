@@ -20,8 +20,8 @@ spec:
         - name: frontend
           # Imagen del frontend desde GHCR
           image: ghcr.io/retrogamecloud/frontend:latest
-          # Descargar imagen si no existe localmente
-          imagePullPolicy: IfNotPresent
+          # Siempre descargar la última versión
+          imagePullPolicy: Always
           ports:
             - containerPort: 8081
           env:
