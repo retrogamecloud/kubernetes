@@ -18,10 +18,10 @@ spec:
         - name: ghcr-secret
       containers:
         - name: backend
-          # Imagen del backend desde GHCR
+          # Imagen del backend desde GHCR - Actualizada automáticamente por CI/CD
           image: ghcr.io/retrogamecloud/backend:latest
-          # Siempre descargar la última versión
-          imagePullPolicy: Always
+          # La imagen se descarga solo si no existe localmente (mejor práctica)
+          imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 3000
           env:

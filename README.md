@@ -122,16 +122,57 @@ kubectl logs -n retrogamecloud <nombre-del-pod>
 
 ## 🔄 Actualización de Imágenes
 
-Las imágenes están configuradas con `imagePullPolicy: Always`, lo que significa que Kubernetes siempre descargará la última versión disponible en GHCR.
+Las imágenes se actualizan **automáticamente** mediante CI/CD:
 
-Para forzar la actualización:
+### Proceso Automático
+
+Cuando se hace push a la rama `main` de cualquier repositorio de servicio (backend, frontend, kong, infrastructure):
+
+1. **GitHub Actions compila** la nueva imagen
+2. **Publica** la imagen a GHCR con múltiples tags:
+   - `latest` - Última versión disponible
+   - `v1.0.X` - Versión semántica basada en número de commits
+   - `sha-abc123` - Tag basado en el SHA del commit (⭐ **recomendado para producción**)
+3. **Actualiza automáticamente** el manifiesto correspondiente en este repositorio
+4. El manifiesto se actualiza con el tag `sha-XXXXXX` específico
+
+### Uso de Tags
+
+**Desarrollo/Testing**: Usa `latest` para pruebas rápidas
+```yaml
+image: ghcr.io/retrogamecloud/backend:latest
+imagePullPolicy: IfNotPresent
+```
+
+**Producción** (recomendado): Usa el tag SHA específico
+```yaml
+image: ghcr.io/retrogamecloud/backend:sha-abc123
+imagePullPolicy: IfNotPresent
+```
+
+### ¿Por qué IfNotPresent y no Always?
+
+- **Always**: Descarga la imagen en cada deployment, incluso si no ha cambiado (❌ lento, ineficiente)
+- **IfNotPresent**: Descarga solo si no existe localmente (✅ rápido, eficiente)
+- Con tags SHA específicos, `IfNotPresent` es suficiente porque cada SHA es único e inmutable
+
+### Forzar Actualización Manual
+
+Si necesitas forzar la descarga de una nueva versión:
 
 ```bash
-# Reiniciar un deployment específico
+# Ver las versiones disponibles
+gh api /orgs/retrogamecloud/packages/container/backend/versions | jq -r '.[].metadata.container.tags[]' | head
+
+# Actualizar el manifiesto con un SHA específico
+# Editar 02-backend.yaml y cambiar:
+# image: ghcr.io/retrogamecloud/backend:sha-abc123
+
+# Reiniciar el deployment
 kubectl rollout restart deployment/backend-deployment -n retrogamecloud
 
-# Reiniciar todos los deployments
-kubectl rollout restart deployment -n retrogamecloud
+# O eliminar los pods para que se recreen con la nueva imagen
+kubectl delete pods -l app=backend -n retrogamecloud
 ```
 
 ## 🧹 Limpieza
