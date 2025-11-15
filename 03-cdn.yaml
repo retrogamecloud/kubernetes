@@ -20,8 +20,8 @@ spec:
         - name: cdn
           # Imagen del CDN desde GHCR
           image: ghcr.io/retrogamecloud/gamescdn:latest
-          # Descargar imagen si no existe localmente
-          imagePullPolicy: IfNotPresent
+          # Siempre descargar la última versión
+          imagePullPolicy: Always
           ports:
             - containerPort: 80
 

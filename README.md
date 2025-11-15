@@ -1,114 +1,213 @@
-🚀 Retro Game Hub (Evolución a Kubernetes)
+# 🚀 Retro Game Hub - Despliegue en Kubernetes
 
-Bienvenido a Retro Game Hub, una plataforma web para jugar juegos clásicos de DOS directamente en tu navegador. Este proyecto ha sido migrado de una arquitectura monolítica de docker-compose a una arquitectura de microservicios desplegada en Kubernetes (Minikube).
+Bienvenido a Retro Game Hub, una plataforma web para jugar juegos clásicos de DOS directamente en tu navegador. Este proyecto utiliza una arquitectura de microservicios desplegada en Kubernetes.
 
-🎮 Arquitectura de Microservicios
+## 🎮 Arquitectura de Microservicios
 
 El proyecto está compuesto por los siguientes servicios:
 
-frontend: (Carpeta: /frontend) Un servidor Node.js/Express que sirve la aplicación web principal (HTML/CSS/JS).
+- **Frontend**: Servidor Node.js/Express que sirve la aplicación web (HTML/CSS/JS)
+- **Backend (API)**: API Node.js/Express para autenticación, puntuaciones y rankings
+- **Database (PostgreSQL)**: Base de datos que almacena usuarios, juegos y puntuaciones
+- **CDN**: Servidor Nginx que sirve assets pesados (imágenes y archivos .jsdos)
+- **Gateway (Kong)**: API Gateway como punto único de entrada
 
-backend (API): (Carpeta: /database) Una API de Node.js/Express que maneja la autenticación de usuarios, puntuaciones y rankings.
+## 📋 Prerrequisitos
 
-database (DB): (Carpeta: /database/init-db) Una base de datos PostgreSQL que almacena usuarios, juegos y puntuaciones.
+- **Minikube** (v1.37.0 o superior)
+- **kubectl** (compatible con Kubernetes v1.34.0)
+- **Docker** (motor de contenedores)
+- **GitHub Personal Access Token** (PAT) con permisos `read:packages`
 
-cdn: (Carpeta: /infrastructure/cdn) Un servidor Nginx que sirve los assets pesados (imágenes y los archivos de juego .jsdos).
+## 🚀 Despliegue en Minikube
 
-gateway (Kong): (Carpeta: /kong) Un API Gateway (Kong) que actúa como el único punto de entrada (Ingress) y enruta el tráfico al servicio correcto.
+### 1. Iniciar Minikube
 
-🛠️ Cómo Levantar el Proyecto
+```bash
+# Iniciar Minikube con el driver de Docker
+minikube start --driver=docker
+```
 
-Existen dos métodos para levantar la aplicación:
+### 2. Crear el Namespace
 
-Método 1: Local (Legacy con Docker Compose)
+```bash
+# Crear el namespace retrogamecloud
+kubectl apply -f 00-namespace.yaml
+```
 
-Este método es rápido para pruebas de un solo servicio, pero no replica el entorno de producción.
+### 3. Configurar Autenticación con GHCR
 
-Asegúrate de tener docker-compose instalado.
+Las imágenes están alojadas en GitHub Container Registry (GHCR) y requieren autenticación.
 
-Navega a la carpeta que contiene el stack principal:
+```bash
+# Crear el secreto para autenticación con GHCR
+kubectl create secret docker-registry ghcr-secret \
+  --docker-server=ghcr.io \
+  --docker-username=TU_USUARIO_GITHUB \
+  --docker-password=TU_GITHUB_PAT \
+  -n retrogamecloud
+```
 
-cd database
+**Nota**: Reemplaza `TU_USUARIO_GITHUB` y `TU_GITHUB_PAT` con tus credenciales.
 
+### 4. Desplegar Todos los Servicios
 
-Levanta todos los servicios:
+```bash
+# Aplicar todos los manifiestos en orden
+kubectl apply -f 01-postgres.yaml \
+              -f 02-backend.yaml \
+              -f 03-cdn.yaml \
+              -f 04-frontend.yaml \
+              -f 05-kong.yaml
+```
 
-docker-compose up -d --build
+### 5. Verificar el Estado de los Pods
 
+```bash
+# Verificar que todos los pods estén en estado Running
+kubectl get pods -n retrogamecloud
 
-La aplicación estará disponible en http://localhost:8081 (el frontend) y el API Gateway en http://localhost:8000.
+# Esperar a que todos los pods estén listos (1/1 READY)
+kubectl wait --for=condition=ready pod --all -n retrogamecloud --timeout=300s
+```
 
-Método 2: Kubernetes (¡El Bueno!)
+### 6. Configurar Port-Forwarding
 
-Este método despliega la aplicación completa en un clúster de Kubernetes local (Minikube).
+Para acceder a los servicios desde tu máquina local:
 
-Prerrequisitos
+```bash
+# Ejecutar todos los port-forwards en paralelo
+kubectl port-forward -n retrogamecloud service/kong-service 8000:80 --address=0.0.0.0 & \
+kubectl port-forward -n retrogamecloud service/frontend-service 8081:8081 --address=0.0.0.0 & \
+kubectl port-forward -n retrogamecloud service/cdn-service 8086:80 --address=0.0.0.0 & \
+kubectl port-forward -n retrogamecloud service/gamehub-database-service 3000:3000 --address=0.0.0.0 & \
+wait
+```
 
-Minikube
+### 7. ¡Acceder a la Aplicación!
 
-kubectl
+Una vez configurado el port-forwarding, abre tu navegador:
 
-Docker
+- **Aplicación Principal**: http://localhost:8081
+- **API Gateway (Kong)**: http://localhost:8000
+- **CDN (Assets)**: http://localhost:8086
 
-1. Iniciar el Clúster de Minikube
+## 🔍 Verificación y Pruebas
 
-Inicia un clúster con suficientes recursos (4 CPUs, 4GB RAM) usando el docker driver.
+### Probar los Endpoints
 
-# Inicia un clúster con el perfil 'gamehubk8s'
-minikube start -p gamehubk8s --driver=docker --cpus 4 --memory 4096
+```bash
+# Probar el endpoint de rankings
+curl http://localhost:8000/api/rankings/games/doom
 
+# Verificar que el CDN funciona
+curl -I http://localhost:8086/juegos/doom.jsdos
 
-2. (MUY IMPORTANTE) Arreglar el Código Frontend
+# Probar el frontend
+curl http://localhost:8081/
+```
 
-El código original estaba "hard-codeado" para localhost. Antes de construir, asegúrate de que los archivos frontend/index.html y frontend/games.html usen rutas relativas:
+### Ver Logs de un Servicio
 
-index.html: const API = "/api/auth"; (en lugar de http://localhost:8000...)
+```bash
+# Ver logs del backend
+kubectl logs -n retrogamecloud -l app=backend --tail=50
 
-games.html: const API = "/api/auth";
+# Ver logs de Kong
+kubectl logs -n retrogamecloud -l app=kong --tail=50
 
-games.html: const SCORE_API = "/"; (en lugar de /api/scores)
+# Ver logs de un pod específico
+kubectl logs -n retrogamecloud <nombre-del-pod>
+```
 
-games.html: const RANKING_API = "/games"; (en lugar de /api/rankings)
+## 🔄 Actualización de Imágenes
 
-games.html: const CDN_URL = "/juegos"; (en lugar de http://localhost:8086...)
+Las imágenes están configuradas con `imagePullPolicy: Always`, lo que significa que Kubernetes siempre descargará la última versión disponible en GHCR.
 
-games.html: (Buscar y reemplazar) src="http://localhost:8086/img/ por src="/img/
+Para forzar la actualización:
 
-3. Construir Imágenes Locales (Modo de Prueba)
+```bash
+# Reiniciar un deployment específico
+kubectl rollout restart deployment/backend-deployment -n retrogamecloud
 
-Kubernetes no puede "ver" tus imágenes de Docker locales. Debes construir las imágenes dentro del Docker de Minikube.
+# Reiniciar todos los deployments
+kubectl rollout restart deployment -n retrogamecloud
+```
 
-# 1. Conecta tu terminal al Docker de Minikube
-eval $(minikube docker-env -p gamehubk8s)
+## 🧹 Limpieza
 
-# 2. Construye el Backend (API)
-cd database
-docker build -t ghcr.io/retrogamecloud/backend:latest .
-cd ..
+### Eliminar Todos los Recursos
 
-# 3. Construye el Frontend
-cd frontend
-docker build -t ghcr.io/retrogamecloud/frontend:latest .
-cd ..
+```bash
+# Eliminar todos los recursos del namespace
+kubectl delete namespace retrogamecloud
 
-# 4. Construye el CDN
-cd infrastructure/cdn
-docker build -t ghcr.io/retrogamecloud/games-cdn:latest .
-cd ../../
+# O eliminar los manifiestos uno por uno
+kubectl delete -f 05-kong.yaml \
+               -f 04-frontend.yaml \
+               -f 03-cdn.yaml \
+               -f 02-backend.yaml \
+               -f 01-postgres.yaml \
+               -f 00-namespace.yaml
+```
 
+### Detener Minikube
 
-4. Desplegar en Kubernetes
+```bash
+# Detener el cluster
+minikube stop
 
-Aplica todos los manifiestos YAML. Estos archivos crearán el namespace, Secrets, StatefulSet (Postgres), y todos los Deployments y Services.
+# Eliminar el cluster completamente
+minikube delete
+```
 
-kubectl apply -f kubernetes/
+### Limpiar Port-Forwards
 
+```bash
+# Matar todos los procesos de port-forward
+pkill -f "kubectl port-forward"
+```
 
-5. ¡Jugar!
+## 📝 Imágenes Utilizadas
 
-Obtén la URL de tu API Gateway (Kong) y ábrela en tu navegador.
+Las siguientes imágenes se descargan desde GHCR:
 
-minikube service kong-service -n retrogamecloud -p gamehubk8s
+- `ghcr.io/retrogamecloud/backend:latest`
+- `ghcr.io/retrogamecloud/frontend:latest`
+- `ghcr.io/retrogamecloud/gamescdn:latest`
+- `ghcr.io/retrogamecloud/kong:latest`
+- `postgres:15-alpine`
 
+## 🐛 Solución de Problemas
 
-¡Esto abrirá la aplicación en tu navegador!
+### Los Pods No Inician
+
+```bash
+# Verificar eventos del pod
+kubectl describe pod <nombre-del-pod> -n retrogamecloud
+
+# Verificar si hay problemas con la descarga de imágenes
+kubectl get events -n retrogamecloud --sort-by='.lastTimestamp'
+```
+
+### Error de Autenticación con GHCR
+
+Si ves errores de `ImagePullBackOff`:
+
+1. Verifica que el secreto existe: `kubectl get secrets -n retrogamecloud`
+2. Verifica que tu PAT tiene el scope `read:packages`
+3. Vuelve a crear el secreto con las credenciales correctas
+
+### Kong No Se Conecta al Backend
+
+Verifica que el ConfigMap de Kong esté correctamente montado:
+
+```bash
+kubectl describe configmap kong-config -n retrogamecloud
+```
+
+## 📚 Recursos Adicionales
+
+- [Documentación de Minikube](https://minikube.sigs.k8s.io/docs/)
+- [Documentación de kubectl](https://kubernetes.io/docs/reference/kubectl/)
+- [GitHub Container Registry](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry)
