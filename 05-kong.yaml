@@ -97,10 +97,10 @@ spec:
         - name: ghcr-secret
       containers:
         - name: kong
-          # Imagen de Kong desde GHCR
+          # Imagen de Kong desde GHCR - Actualizada automáticamente por CI/CD
           image: ghcr.io/retrogamecloud/kong:latest
-          # Siempre descargar la última versión
-          imagePullPolicy: Always
+          # La imagen se descarga solo si no existe localmente (mejor práctica)
+          imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8000 # Proxy
             - containerPort: 8001 # Admin
