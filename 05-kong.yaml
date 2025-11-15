@@ -97,8 +97,8 @@ spec:
         - name: ghcr-secret
       containers:
         - name: kong
-          # Imagen de Kong desde GHCR - Actualizada automáticamente por CI/CD
-          image: ghcr.io/retrogamecloud/kong:latest
+          # Imagen de Kong desde GHCR - v1.0.6 (sha-79feb49)
+          image: ghcr.io/retrogamecloud/kong:sha-79feb49
           # La imagen se descarga solo si no existe localmente (mejor práctica)
           imagePullPolicy: IfNotPresent
           ports:
