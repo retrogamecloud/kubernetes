@@ -95,7 +95,10 @@ spec:
     spec:
       containers:
         - name: kong
-          image: kong:alpine
+          # Imagen de Kong desde GHCR
+          image: ghcr.io/retrogamecloud/kong/kong:latest
+          # Descargar imagen si no existe localmente
+          imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8000 # Proxy
             - containerPort: 8001 # Admin

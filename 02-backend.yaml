@@ -16,10 +16,10 @@ spec:
     spec:
       containers:
         - name: backend
-          # ⚠️ Esta es la ruta de imagen que esperamos
-          image: ghcr.io/retrogamecloud/database:latest
-          # Para pruebas locales, no intentes descargar la imagen
-          imagePullPolicy: Never
+          # Imagen del backend desde GHCR
+          image: ghcr.io/retrogamecloud/database/database:latest
+          # Descargar imagen si no existe localmente
+          imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 3000
           env:

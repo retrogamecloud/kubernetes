@@ -16,10 +16,10 @@ spec:
     spec:
       containers:
         - name: frontend
-          # ⚠️ Esta es la ruta de imagen que esperamos
-          image: ghcr.io/retrogamecloud/frontend:latest
-          # Para pruebas locales, no intentes descargar la imagen
-          imagePullPolicy: Never
+          # Imagen del frontend desde GHCR
+          image: ghcr.io/retrogamecloud/frontend/frontend:latest
+          # Descargar imagen si no existe localmente
+          imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8081
           env:

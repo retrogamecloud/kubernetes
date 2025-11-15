@@ -16,10 +16,10 @@ spec:
     spec:
       containers:
         - name: cdn
-          # ⚠️ Esta es la ruta de imagen que esperamos
-          image: ghcr.io/retrogamecloud/games-cdn:latest
-          # Para pruebas locales, no intentes descargar la imagen
-          imagePullPolicy: Never
+          # Imagen del CDN desde GHCR
+          image: ghcr.io/retrogamecloud/infrastructure/gamescdn:latest
+          # Descargar imagen si no existe localmente
+          imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 80
 
