@@ -1,3 +1,4 @@
+# --- 1. Despliegue del Frontend ---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -15,21 +16,21 @@ spec:
     spec:
       containers:
         - name: frontend
-          # Imagen del frontend desde DockerHub - v1.0.15 (sha-c0ee9f4)
           image: retrogamehub/frontend:sha-c0ee9f4
-          # La imagen se descarga solo si no existe localmente (mejor práctica)
           imagePullPolicy: IfNotPresent
           ports:
-            - containerPort: 8081
+            - containerPort: 8080
           env:
+            - name: PORT
+              value: "8080"
             - name: NODE_ENV
               value: "production"
-          readinessProbe:
-            httpGet:
-              path: /health
-              port: 8081
-            initialDelaySeconds: 10
-            periodSeconds: 5
+            # Hacemos que las URLs sean relativas a la raíz
+            # Kong se encargará de enrutarlas correctamente
+            - name: API_GATEWAY_URL
+              value: "/"
+            - name: CDN_BASE_URL
+              value: "/"
 
 ---
 # --- 2. Servicio Interno para el Frontend ---
@@ -44,4 +45,4 @@ spec:
   ports:
     - protocol: TCP
       port: 8081
-      targetPort: 8081
+      targetPort: 8080
