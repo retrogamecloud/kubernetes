@@ -95,8 +95,8 @@ spec:
     spec:
       containers:
         - name: kong
-          # Imagen de Kong desde DockerHub - v1.0.8 (sha-3948a69)
-          image: retrogamehub/kong:sha-3948a69
+          # Imagen de Kong desde DockerHub - v1.0.9 (sha-106cd1a)
+          image: retrogamehub/kong:sha-106cd1a
           # La imagen se descarga solo si no existe localmente (mejor práctica)
           imagePullPolicy: IfNotPresent
           ports:
