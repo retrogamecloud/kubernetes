@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
         - name: frontend
-          image: retrogamehub/frontend:sha-c0ee9f4
+          image: retrogamehub/frontend:sha-4d94a9b
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
