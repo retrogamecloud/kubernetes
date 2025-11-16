@@ -16,8 +16,8 @@ spec:
     spec:
       containers:
         - name: cdn
-          # Imagen del CDN desde DockerHub - v1.0.12 (sha-57f97b0)
-          image: retrogamehub/gamescdn:sha-57f97b0
+          # Imagen del CDN desde DockerHub - v1.0.13 (sha-0f69884)
+          image: retrogamehub/gamescdn:sha-0f69884
           # La imagen se descarga solo si no existe localmente (mejor práctica)
           imagePullPolicy: IfNotPresent
           ports:
