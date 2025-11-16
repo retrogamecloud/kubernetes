@@ -18,8 +18,8 @@ spec:
         - name: ghcr-secret
       containers:
         - name: frontend
-          # Imagen del frontend desde GHCR - v1.0.8 (sha-e703127)
-          image: ghcr.io/retrogamecloud/frontend:sha-e703127
+          # Imagen del frontend desde GHCR - v1.0.11 (sha-8dc047a)
+          image: ghcr.io/retrogamecloud/frontend:sha-8dc047a
           # La imagen se descarga solo si no existe localmente (mejor práctica)
           imagePullPolicy: IfNotPresent
           ports:
