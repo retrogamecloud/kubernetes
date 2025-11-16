@@ -18,8 +18,8 @@ spec:
         - name: ghcr-secret
       containers:
         - name: cdn
-          # Imagen del CDN desde GHCR - v1.0.11 (sha-9de068b)
-          image: ghcr.io/retrogamecloud/gamescdn:sha-9de068b
+          # Imagen del CDN desde GHCR - v1.0.12 (sha-57f97b0)
+          image: ghcr.io/retrogamecloud/gamescdn:sha-57f97b0
           # La imagen se descarga solo si no existe localmente (mejor práctica)
           imagePullPolicy: IfNotPresent
           ports:
