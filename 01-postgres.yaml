@@ -82,6 +82,20 @@ data:
       updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     );
 
+    -- Insertar juegos iniciales
+    INSERT INTO games (slug, name, description, year, developer) VALUES
+    ('doom', 'DOOM', 'Juego de acción en primera persona', 1993, 'id Software'),
+    ('duke3d', 'Duke Nukem 3D', 'Shooter en primera persona', 1996, '3D Realms'),
+    ('wolf', 'Wolfenstein 3D', 'Shooter en primera persona', 1992, 'id Software'),
+    ('digger', 'Digger', 'Juego de arcade', 1983, 'Windmill Software'),
+    ('tetris', 'Tetris', 'Puzzle clásico', 1984, 'Alexey Pajitnov'),
+    ('streetfighter2', 'Street Fighter II', 'Juego de lucha', 1991, 'Capcom'),
+    ('mortalkombat', 'Mortal Kombat', 'Juego de lucha', 1992, 'Midway'),
+    ('lostvikings', 'The Lost Vikings', 'Puzzle y plataformas', 1992, 'Silicon & Synapse'),
+    ('heroesofmightandmagic2', 'Heroes of Might and Magic II', 'Estrategia por turnos', 1996, 'New World Computing'),
+    ('dangerousdave2', 'Dangerous Dave 2', 'Plataformas', 1990, 'John Romero')
+    ON CONFLICT (slug) DO NOTHING;
+
 ---
 # --- 3. Petición de Volumen Persistente ---
 apiVersion: v1

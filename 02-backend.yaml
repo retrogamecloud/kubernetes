@@ -16,8 +16,8 @@ spec:
     spec:
       containers:
         - name: backend
-          # Imagen del backend desde DockerHub - v1.0.32 (sha-97388a5)
-          image: retrogamehub/backend:sha-97388a5
+          # Imagen del backend desde DockerHub - v1.0.33 (sha-973da1e)
+          image: retrogamehub/backend:sha-973da1e
           # La imagen se descarga solo si no existe localmente (mejor práctica)
           imagePullPolicy: IfNotPresent
           ports:
@@ -30,6 +30,8 @@ spec:
             - name: DATABASE_URL
               # El Service 'postgres-db' (del archivo 01) resuelve a la IP de la BD
               value: "postgresql://gamecloud:gamecloud@postgres-db:5432/retrogamecloud"
+            - name: JWT_SECRET
+              value: "supersecret-jwt-key-change-in-production-2024"
           readinessProbe:
             httpGet:
               path: /health # Asumiendo que tienes una ruta raíz. Cambia si es /health
