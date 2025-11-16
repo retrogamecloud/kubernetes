@@ -17,10 +17,9 @@ jobs:
       uses: actions/setup-node@v4
       with:
         node-version: '20'
-        cache: 'npm'
     
     - name: Install dependencies
-      run: npm ci
+      run: npm install
     
     - name: Run tests
       run: npm test
@@ -55,6 +54,14 @@ jobs:
       uses: azure/setup-kubectl@v4
       with:
         version: 'latest'
+    
+    - name: Setup kind
+      uses: helm/kind-action@v1.10.0
+      with:
+        install_only: true
+    
+    - name: Create kind cluster
+      run: kind create cluster
     
     - name: Validate Kubernetes manifests
       run: |
