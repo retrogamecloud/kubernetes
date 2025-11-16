@@ -15,8 +15,8 @@ spec:
     spec:
       containers:
         - name: frontend
-          # Imagen del frontend desde DockerHub - v1.0.13 (sha-4900ac7)
-          image: retrogamehub/frontend:sha-4900ac7
+          # Imagen del frontend desde DockerHub - v1.0.15 (sha-c0ee9f4)
+          image: retrogamehub/frontend:sha-c0ee9f4
           # La imagen se descarga solo si no existe localmente (mejor práctica)
           imagePullPolicy: IfNotPresent
           ports:
