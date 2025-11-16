@@ -1,0 +1,71 @@
+name: Kubernetes Manifests CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+    
+    - name: Install dependencies
+      run: npm install
+    
+    - name: Run tests
+      run: npm test
+    
+    - name: Upload coverage to Codecov
+      uses: codecov/codecov-action@v4
+      with:
+        file: ./coverage/lcov.info
+        flags: manifests
+        name: kubernetes-manifests
+        fail_ci_if_error: false
+  
+  validate-yamls:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Validate YAML syntax
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y yamllint
+        yamllint *.yaml
+  
+  kubectl-validate:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Setup kubectl
+      uses: azure/setup-kubectl@v4
+      with:
+        version: 'latest'
+    
+    - name: Setup kind
+      uses: helm/kind-action@v1.10.0
+      with:
+        install_only: true
+    
+    - name: Create kind cluster
+      run: kind create cluster
+    
+    - name: Validate Kubernetes manifests
+      run: |
+        for file in *.yaml; do
+          echo "Validating $file..."
+          kubectl apply --dry-run=client -f "$file"
+        done
