@@ -18,8 +18,8 @@ spec:
         - name: ghcr-secret
       containers:
         - name: backend
-          # Imagen del backend desde GHCR - v1.0.4 (sha-ed3e972)
-          image: ghcr.io/retrogamecloud/backend:sha-ed3e972
+          # Imagen del backend desde GHCR - v1.0.13 (sha-6e1460c)
+          image: ghcr.io/retrogamecloud/backend:sha-6e1460c
           # La imagen se descarga solo si no existe localmente (mejor práctica)
           imagePullPolicy: IfNotPresent
           ports:
