@@ -1,0 +1,171 @@
+# --- 1. Secreto para la contraseña de la BD ---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: postgres-secret
+  namespace: retrogamecloud
+type: Opaque
+data:
+  # Contraseñas codificadas en Base64
+  # POSTGRES_DB: retrogamecloud
+  POSTGRES_DB: cmV0cm9nYW1lY2xvdWQ=
+  # POSTGRES_USER: gamecloud
+  POSTGRES_USER: Z2FtZWNsb3Vk
+  # POSTGRES_PASSWORD: gamecloud
+  POSTGRES_PASSWORD: Z2FtZWNsb3Vk
+
+---
+# --- 2. ConfigMap para el script de inicialización ---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgres-init-cm
+  namespace: retrogamecloud
+data:
+  "init.sql": |
+    CREATE TABLE IF NOT EXISTS users (
+      id SERIAL PRIMARY KEY,
+      username VARCHAR(50) UNIQUE NOT NULL,
+      email VARCHAR(255) UNIQUE,
+      password_hash VARCHAR(255) NOT NULL,
+      display_name VARCHAR(100),
+      avatar_url TEXT,
+      bio TEXT,
+      is_active BOOLEAN DEFAULT true,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE TABLE IF NOT EXISTS refresh_tokens (
+      id SERIAL PRIMARY KEY,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      token VARCHAR(500) UNIQUE NOT NULL,
+      expires_at TIMESTAMP NOT NULL,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE TABLE IF NOT EXISTS user_stats (
+      id SERIAL PRIMARY KEY,
+      user_id INTEGER UNIQUE NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      total_games_played INTEGER DEFAULT 0,
+      total_score INTEGER DEFAULT 0,
+      highest_score INTEGER DEFAULT 0,
+      favorite_game VARCHAR(100),
+      last_played_at TIMESTAMP,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE TABLE IF NOT EXISTS games (
+      id SERIAL PRIMARY KEY,
+      slug VARCHAR(100) UNIQUE NOT NULL,
+      name VARCHAR(100) NOT NULL,
+      description TEXT,
+      thumbnail TEXT,
+      file_url TEXT,
+      year INTEGER,
+      developer VARCHAR(100),
+      tags TEXT[],
+      controls JSONB
+    );
+    CREATE TABLE IF NOT EXISTS scores (
+      id SERIAL PRIMARY KEY,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      game_id INTEGER NOT NULL REFERENCES games(id) ON DELETE CASCADE,
+      score BIGINT NOT NULL DEFAULT 0,
+      metadata JSONB,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE TABLE IF NOT EXISTS score_history (
+      id SERIAL PRIMARY KEY,
+      score_id INTEGER NOT NULL REFERENCES scores(id) ON DELETE CASCADE,
+      old_score BIGINT,
+      new_score BIGINT,
+      updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    );
+
+    -- Insertar juegos iniciales
+    INSERT INTO games (slug, name, description, year, developer) VALUES
+    ('doom', 'DOOM', 'Juego de acción en primera persona', 1993, 'id Software'),
+    ('duke3d', 'Duke Nukem 3D', 'Shooter en primera persona', 1996, '3D Realms'),
+    ('wolf', 'Wolfenstein 3D', 'Shooter en primera persona', 1992, 'id Software'),
+    ('digger', 'Digger', 'Juego de arcade', 1983, 'Windmill Software'),
+    ('tetris', 'Tetris', 'Puzzle clásico', 1984, 'Alexey Pajitnov'),
+    ('streetfighter2', 'Street Fighter II', 'Juego de lucha', 1991, 'Capcom'),
+    ('mortalkombat', 'Mortal Kombat', 'Juego de lucha', 1992, 'Midway'),
+    ('lostvikings', 'The Lost Vikings', 'Puzzle y plataformas', 1992, 'Silicon & Synapse'),
+    ('heroesofmightandmagic2', 'Heroes of Might and Magic II', 'Estrategia por turnos', 1996, 'New World Computing'),
+    ('dangerousdave2', 'Dangerous Dave 2', 'Plataformas', 1990, 'John Romero')
+    ON CONFLICT (slug) DO NOTHING;
+
+---
+# --- 3. Petición de Volumen Persistente ---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-pvc
+  namespace: retrogamecloud
+spec:
+  accessModes:
+    - ReadWriteOnce # Solo puede ser montado por un nodo a la vez
+  resources:
+    requests:
+      storage: 2Gi # Pide 2GB de espacio
+
+---
+# --- 4. El despliegue de la Base de Datos (StatefulSet) ---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres-db
+  namespace: retrogamecloud
+spec:
+  serviceName: "postgres-db"
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres-db
+  template:
+    metadata:
+      labels:
+        app: postgres-db
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:15-alpine
+          ports:
+            - containerPort: 5432
+          envFrom:
+            - secretRef:
+                name: postgres-secret
+          volumeMounts:
+            - name: postgres-storage
+              mountPath: /var/lib/postgresql/data
+            - name: postgres-init-db
+              mountPath: /docker-entrypoint-initdb.d
+      volumes:
+        - name: postgres-init-db
+          configMap:
+            name: postgres-init-cm
+
+  # Definición del volumen persistente
+  volumeClaimTemplates:
+    - metadata:
+        name: postgres-storage
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 2Gi
+---
+# --- 5. El Servicio interno (DNS) para la BD ---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres-db
+  namespace: retrogamecloud
+spec:
+  selector:
+    app: postgres-db
+  ports:
+    - protocol: TCP
+      port: 5432
+      targetPort: 5432
