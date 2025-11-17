@@ -10,10 +10,7 @@ spec:
     # 1. repoURL: La URL base de tu repositorio
     repoURL: https://github.com/retrogamecloud/kubernetes.git
     targetRevision: main
-    
-    # 2. path: donde están 00-namespace.yaml, 01-postgres.yaml
-    path: app-manifests
-    
+    path: . 
   destination:
     server: https://kubernetes.default.svc
     namespace: retrogamecloud
