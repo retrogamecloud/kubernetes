@@ -9,8 +9,8 @@ spec:
     repoURL: https://github.com/retrogamecloud/kubernetes.git 
     targetRevision: main 
     path: .
-    #directory: 
-    #  exclude: '{package.json,package-lock.json,README.md,tests/*,gitops/*}'
+    directory: 
+      exclude: '{package.json,package-lock.json,README.md,tests/*,gitops/*}'
   destination: 
     server: https://kubernetes.default.svc
     namespace: retrogamecloud
