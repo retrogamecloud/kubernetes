@@ -1,0 +1,25 @@
+# gitops/argocd-application.yaml
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: retro-game-hub
+  namespace: argocd
+spec:
+  project: default
+  source:
+    # 1. repoURL: La URL base de tu repositorio
+    repoURL: https://github.com/retrogamecloud/kubernetes.git
+    targetRevision: main
+    
+    # 2. path: donde están 00-namespace.yaml, 01-postgres.yaml
+    path: app-manifests
+    
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: retrogamecloud
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+    - CreateNamespace=true
