@@ -13,7 +13,7 @@ describe('Kubernetes Manifests Validation', () => {
   ];
 
   const loadManifest = (filename) => {
-    const filePath = path.join(__dirname, '..', 'app-manifests', filename);
+    const filePath = path.join(__dirname, '..', filename);
     const fileContent = fs.readFileSync(filePath, 'utf8');
     return yaml.loadAll(fileContent);
   };
