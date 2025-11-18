@@ -16,8 +16,8 @@ spec:
     spec:
       containers:
         - name: backend
-          # Imagen del backend desde DockerHub - v1.0.41 (sha-1b5a23d)
-          image: retrogamehub/backend:sha-1b5a23d
+          # Imagen del backend desde DockerHub - v1.0.42 (sha-2fa38a0)
+          image: retrogamehub/backend:sha-2fa38a0
           # La imagen se descarga solo si no existe localmente (mejor práctica)
           imagePullPolicy: IfNotPresent
           ports:
