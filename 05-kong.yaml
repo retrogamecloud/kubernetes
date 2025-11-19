@@ -136,7 +136,7 @@ metadata:
   name: kong-service
   namespace: retrogamecloud
 spec:
-  type: NodePort
+  type: LoadBalancer
   selector:
     app: kong
   ports:
