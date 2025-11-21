@@ -247,7 +247,7 @@ describe('Kubernetes Manifests Validation', () => {
         const manifests = loadManifest(filename);
         manifests.forEach(manifest => {
           if (manifest.metadata && manifest.kind !== 'Namespace') {
-            expect(manifest.metadata.namespace).toBe('retrogamecloud');
+            expect(manifest.metadata.namespace).toBe('retrogame');
           }
         });
       });
