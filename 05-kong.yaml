@@ -3,7 +3,7 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: kong-config
-  namespace: retrogamecloud
+  namespace: retrogame
 data:
   kong.yml: |
     _format_version: "3.0"
@@ -82,7 +82,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: kong-deployment
-  namespace: retrogamecloud
+  namespace: retrogame
 spec:
   replicas: 1
   selector:
@@ -134,7 +134,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: kong-service
-  namespace: retrogamecloud
+  namespace: retrogame
 spec:
   type: LoadBalancer
   selector:

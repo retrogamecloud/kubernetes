@@ -3,7 +3,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: backend-deployment
-  namespace: retrogamecloud
+  namespace: retrogame
 spec:
   replicas: 2 # Corremos 2 copias para alta disponibilidad
   selector:
@@ -46,7 +46,7 @@ kind: Service
 metadata:
   # Este nombre DEBE COINCIDIR con el 'url' en kong.yml
   name: gamehub-database-service
-  namespace: retrogamecloud
+  namespace: retrogame
 spec:
   selector:
     app: backend # Apunta a los pods con la etiqueta 'app: backend'

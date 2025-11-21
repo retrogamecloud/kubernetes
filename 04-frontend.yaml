@@ -3,7 +3,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: frontend-deployment
-  namespace: retrogamecloud
+  namespace: retrogame
 spec:
   replicas: 2
   selector:
@@ -38,7 +38,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: frontend-service
-  namespace: retrogamecloud
+  namespace: retrogame
 spec:
   selector:
     app: frontend
