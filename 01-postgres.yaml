@@ -3,7 +3,7 @@ apiVersion: v1
 kind: Secret
 metadata:
   name: postgres-secret
-  namespace: retrogamecloud
+  namespace: retrogame
 type: Opaque
 data:
   # Contraseñas codificadas en Base64
@@ -20,7 +20,7 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: postgres-init-cm
-  namespace: retrogamecloud
+  namespace: retrogame
 data:
   "init.sql": |
     CREATE TABLE IF NOT EXISTS users (
@@ -102,7 +102,7 @@ apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
   name: postgres-pvc
-  namespace: retrogamecloud
+  namespace: retrogame
 spec:
   accessModes:
     - ReadWriteOnce # Solo puede ser montado por un nodo a la vez
@@ -116,7 +116,7 @@ apiVersion: apps/v1
 kind: StatefulSet
 metadata:
   name: postgres-db
-  namespace: retrogamecloud
+  namespace: retrogame
 spec:
   serviceName: "postgres-db"
   replicas: 1
@@ -161,7 +161,7 @@ apiVersion: v1
 kind: Service
 metadata:
   name: postgres-db
-  namespace: retrogamecloud
+  namespace: retrogame
 spec:
   selector:
     app: postgres-db
