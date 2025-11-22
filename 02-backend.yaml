@@ -53,4 +53,4 @@ spec:
   ports:
     - protocol: TCP
       port: 3000       # El puerto que Kong busca
-      targetPort: 3000 # El puerto del contenedor
+      targetPort: 3000 # El puerto del contenedor# Test sync
