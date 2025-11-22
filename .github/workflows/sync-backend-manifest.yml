@@ -20,7 +20,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: retrogamecloud/infrastructure
-          token: ${{ secrets.INFRASTRUCTURE_PAT }}
+          token: ${{ secrets.PAT_TOKEN }}
           path: infrastructure
 
       - name: Copy backend manifest
