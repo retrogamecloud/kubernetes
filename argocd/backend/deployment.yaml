@@ -21,7 +21,7 @@ spec:
     spec:
       containers:
       - name: backend
-        image: retrogamehub/backend:sha-0e44b1d  # Will be updated by CI/CD
+        image: retrogamehub/backend:sha-f1f9b35  # Will be updated by CI/CD
         imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 3000
