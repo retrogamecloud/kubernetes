@@ -7,6 +7,7 @@ resources:
   - argocd-secret.yaml
   - argocd-repo.yaml
   - argocd-repo-infrastructure.yaml
+  - argocd-notifications-cm.yaml
 
 patches:
   # Strategic merge patch to add GitHub OAuth without losing existing config
