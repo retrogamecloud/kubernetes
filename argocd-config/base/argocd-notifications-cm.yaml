@@ -17,9 +17,16 @@ data:
   
   template.app-deployed: |
     message: |
-      {
-        "text": "✅ *Aplicación Desplegada*",
-        "attachments": [{
+      ✅ *Aplicación Desplegada*
+      
+      *Aplicación:* {{.app.metadata.name}}
+      *Namespace:* {{.app.spec.destination.namespace}}
+      *Sync Status:* {{.app.status.sync.status}}
+      *Health Status:* {{.app.status.health.status}}
+      *Revisión:* {{.app.status.sync.revision}}
+    slack:
+      attachments: |
+        [{
           "color": "good",
           "fields": [
             {"title": "Aplicación", "value": "{{.app.metadata.name}}", "short": true},
@@ -29,13 +36,19 @@ data:
             {"title": "Revisión", "value": "{{.app.status.sync.revision}}", "short": false}
           ]
         }]
-      }
   
   template.app-health-degraded: |
     message: |
-      {
-        "text": "⚠️ *Aplicación Degradada*",
-        "attachments": [{
+      ⚠️ *Aplicación Degradada*
+      
+      *Aplicación:* {{.app.metadata.name}}
+      *Namespace:* {{.app.spec.destination.namespace}}
+      *Health Status:* {{.app.status.health.status}}
+      *Sync Status:* {{.app.status.sync.status}}
+      *Mensaje:* {{.app.status.health.message}}
+    slack:
+      attachments: |
+        [{
           "color": "warning",
           "fields": [
             {"title": "Aplicación", "value": "{{.app.metadata.name}}", "short": true},
@@ -45,13 +58,18 @@ data:
             {"title": "Mensaje", "value": "{{.app.status.health.message}}", "short": false}
           ]
         }]
-      }
   
   template.app-sync-failed: |
     message: |
-      {
-        "text": "❌ *Sync Fallido*",
-        "attachments": [{
+      ❌ *Sync Fallido*
+      
+      *Aplicación:* {{.app.metadata.name}}
+      *Namespace:* {{.app.spec.destination.namespace}}
+      *Fase:* {{.app.status.operationState.phase}}
+      *Error:* {{.app.status.operationState.message}}
+    slack:
+      attachments: |
+        [{
           "color": "danger",
           "fields": [
             {"title": "Aplicación", "value": "{{.app.metadata.name}}", "short": true},
@@ -60,7 +78,6 @@ data:
             {"title": "Error", "value": "{{.app.status.operationState.message}}", "short": false}
           ]
         }]
-      }
   
   trigger.on-deployed: |
     - description: Application is synced and healthy. Triggered once per commit.
