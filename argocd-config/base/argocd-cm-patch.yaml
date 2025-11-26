@@ -13,7 +13,7 @@ data:
       id: github
       name: GitHub
       config:
-        clientID: Ov23lil4DINdiuLj2XnS
+        clientID: Ov23li1po0fBSpoAPweT
         clientSecret: $dex.github.clientSecret
         orgs:
         - name: retrogamecloud
