@@ -2,7 +2,6 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: frontend
-  namespace: retrogame
   labels:
     app: frontend
     component: gamehub-frontend
