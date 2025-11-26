@@ -1,0 +1,27 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argocd-cm
+  namespace: argocd
+data:
+  url: https://retrogamehub.games/argocd
+  
+  # GitHub OAuth configuration
+  dex.config: |
+    connectors:
+    - type: github
+      id: github
+      name: GitHub
+      config:
+        clientID: Ov23lil4DINdiuLj2XnS
+        clientSecret: $dex.github.clientSecret
+        orgs:
+        - name: retrogamecloud
+        loadAllGroups: false
+        teamNameField: slug
+        useLoginAsID: false
+  
+  # RBAC policy - GitHub org members get admin role
+  policy.default: role:readonly
+  policy.csv: |
+    g, retrogamecloud:*, role:admin
