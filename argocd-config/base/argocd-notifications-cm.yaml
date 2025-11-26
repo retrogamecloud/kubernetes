@@ -17,67 +17,30 @@ data:
   
   template.app-deployed: |
     message: |
-      ✅ *Aplicación Desplegada*
+      ✅ *Aplicación Desplegada con Éxito*
       
-      *Aplicación:* {{.app.metadata.name}}
-      *Namespace:* {{.app.spec.destination.namespace}}
-      *Sync Status:* {{.app.status.sync.status}}
-      *Health Status:* {{.app.status.health.status}}
-      *Revisión:* {{.app.status.sync.revision}}
-    slack:
-      attachments: |
-        [{
-          "color": "good",
-          "fields": [
-            {"title": "Aplicación", "value": "{{.app.metadata.name}}", "short": true},
-            {"title": "Namespace", "value": "{{.app.spec.destination.namespace}}", "short": true},
-            {"title": "Sync Status", "value": "{{.app.status.sync.status}}", "short": true},
-            {"title": "Health Status", "value": "{{.app.status.health.status}}", "short": true},
-            {"title": "Revisión", "value": "{{.app.status.sync.revision}}", "short": false}
-          ]
-        }]
+      Aplicación: {{.app.metadata.name}}
+      Namespace: {{.app.spec.destination.namespace}}
+      Estado: {{.app.status.sync.status}} / {{.app.status.health.status}}
+      Revisión: {{.app.status.sync.revision}}
   
   template.app-health-degraded: |
     message: |
-      ⚠️ *Aplicación Degradada*
+      ⚠️ *Alerta: Aplicación Degradada*
       
-      *Aplicación:* {{.app.metadata.name}}
-      *Namespace:* {{.app.spec.destination.namespace}}
-      *Health Status:* {{.app.status.health.status}}
-      *Sync Status:* {{.app.status.sync.status}}
-      *Mensaje:* {{.app.status.health.message}}
-    slack:
-      attachments: |
-        [{
-          "color": "warning",
-          "fields": [
-            {"title": "Aplicación", "value": "{{.app.metadata.name}}", "short": true},
-            {"title": "Namespace", "value": "{{.app.spec.destination.namespace}}", "short": true},
-            {"title": "Health Status", "value": "{{.app.status.health.status}}", "short": true},
-            {"title": "Sync Status", "value": "{{.app.status.sync.status}}", "short": true},
-            {"title": "Mensaje", "value": "{{.app.status.health.message}}", "short": false}
-          ]
-        }]
+      Aplicación: {{.app.metadata.name}}
+      Namespace: {{.app.spec.destination.namespace}}
+      Estado de Salud: {{.app.status.health.status}}
+      Estado de Sync: {{.app.status.sync.status}}
   
   template.app-sync-failed: |
     message: |
-      ❌ *Sync Fallido*
+      ❌ *Error: Sincronización Fallida*
       
-      *Aplicación:* {{.app.metadata.name}}
-      *Namespace:* {{.app.spec.destination.namespace}}
-      *Fase:* {{.app.status.operationState.phase}}
-      *Error:* {{.app.status.operationState.message}}
-    slack:
-      attachments: |
-        [{
-          "color": "danger",
-          "fields": [
-            {"title": "Aplicación", "value": "{{.app.metadata.name}}", "short": true},
-            {"title": "Namespace", "value": "{{.app.spec.destination.namespace}}", "short": true},
-            {"title": "Fase", "value": "{{.app.status.operationState.phase}}", "short": true},
-            {"title": "Error", "value": "{{.app.status.operationState.message}}", "short": false}
-          ]
-        }]
+      Aplicación: {{.app.metadata.name}}
+      Namespace: {{.app.spec.destination.namespace}}
+      Fase: {{.app.status.operationState.phase}}
+      Error: {{.app.status.operationState.message}}
   
   trigger.on-deployed: |
     - description: Application is synced and healthy. Triggered once per commit.
