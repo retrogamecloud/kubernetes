@@ -20,9 +20,3 @@ data:
         loadAllGroups: false
         teamNameField: slug
         useLoginAsID: false
-  
-  # RBAC policy - GitHub org members get admin role
-  policy.default: role:readonly
-  policy.csv: |
-    g, jpalenz77, role:admin
-    g, retrogamecloud:*, role:admin
