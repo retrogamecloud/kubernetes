@@ -3,6 +3,10 @@ kind: Application
 metadata:
   name: retrogame-platform
   namespace: argocd
+  annotations:
+    notifications.argoproj.io/subscribe.on-deployed.slack: argocdretrogame
+    notifications.argoproj.io/subscribe.on-sync-failed.slack: argocdretrogame
+    notifications.argoproj.io/subscribe.on-health-degraded.slack: argocdretrogame
   finalizers:
     - resources-finalizer.argocd.argoproj.io
 spec:
