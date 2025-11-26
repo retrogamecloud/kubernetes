@@ -8,3 +8,5 @@ metadata:
 stringData:
   type: git
   url: https://github.com/retrogamecloud/kubernetes
+  username: git
+  password: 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
