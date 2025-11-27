@@ -17,7 +17,7 @@ spec:
       containers:
         - name: backend
           # Backend image v0.0.1 - testing PR workflow
-          image: retrogamehub/backend:sha-26ff0f5
+          image: retrogamehub/backend:sha-3d2f04d
           # La imagen se descarga solo si no existe localmente (mejor práctica)
           imagePullPolicy: IfNotPresent
           ports:
