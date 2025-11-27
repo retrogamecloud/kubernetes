@@ -4,29 +4,25 @@ metadata:
   name: cdn-ingress
   namespace: retrogame
   annotations:
-    nginx.ingress.kubernetes.io/backend-protocol: "HTTPS"
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
-    nginx.ingress.kubernetes.io/upstream-vhost: d3tadcvnks8g1v.cloudfront.net
-    nginx.ingress.kubernetes.io/proxy-ssl-verify: "off"
     nginx.ingress.kubernetes.io/use-regex: "true"
-    nginx.ingress.kubernetes.io/rewrite-target: /$2
 spec:
   ingressClassName: nginx
   rules:
     - host: retrogamehub.games
       http:
         paths:
-          - path: /img(/|$)(.*)
-            pathType: ImplementationSpecific
+          - path: /img
+            pathType: Prefix
             backend:
               service:
-                name: cloudfront-cdn
+                name: cdn-service
                 port:
-                  number: 443
-          - path: /juegos(/|$)(.*)
-            pathType: ImplementationSpecific
+                  number: 80
+          - path: /juegos
+            pathType: Prefix
             backend:
               service:
-                name: cloudfront-cdn
+                name: cdn-service
                 port:
-                  number: 443
+                  number: 80
