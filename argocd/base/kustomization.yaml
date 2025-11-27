@@ -15,6 +15,10 @@ resources:
   - frontend-service.yaml
   - frontend-ingress.yaml
   
+  # CDN (CloudFront S3)
+  - cdn-externalservice.yaml
+  - cdn-ingress.yaml
+  
   # Kong Gateway
   - kong-configmap.yaml
   - kong-deployment.yaml
