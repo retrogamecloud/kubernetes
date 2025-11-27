@@ -6,9 +6,6 @@ namespace: retrogame
 bases:
   - ../../base
 
-commonLabels:
-  environment: production
-
 # Aquí se pueden añadir patches específicos de producción
 # Por ejemplo:
 # patchesStrategicMerge:
