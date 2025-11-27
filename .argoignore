@@ -1,0 +1,11 @@
+node_modules/
+coverage/
+tests/
+*.log
+*.json
+.DS_Store
+.env
+README.md
+.github/
+.yamllint
+.gitignore
