@@ -2,7 +2,8 @@ node_modules/
 coverage/
 tests/
 *.log
-*.json
+package.json
+package-lock.json
 .DS_Store
 .env
 README.md
