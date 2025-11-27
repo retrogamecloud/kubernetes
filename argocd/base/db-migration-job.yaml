@@ -3,6 +3,9 @@ kind: ConfigMap
 metadata:
   name: db-schema
   namespace: retrogame
+  annotations:
+    argocd.argoproj.io/hook: PreSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
 data:
   01-schema.sql: |
     -- Esquema único para RetroGameCloud
