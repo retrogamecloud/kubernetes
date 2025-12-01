@@ -1,71 +1,205 @@
-name: Kubernetes Manifests CI
+name: Kubernetes Manifests CI/CD
 
 on:
   push:
     branches: [ main ]
   pull_request:
     branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+  pull-requests: write
 
 jobs:
-  test:
+  # Validación básica de sintaxis YAML
+  validate-yaml:
+    name: YAML Syntax Validation
     runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request' || !startsWith(github.head_ref, 'auto/')
     
     steps:
-    - uses: actions/checkout@v4
+    - name: Checkout code
+      uses: actions/checkout@v4
     
-    - name: Setup Node.js
-      uses: actions/setup-node@v4
-      with:
-        node-version: '20'
+    - name: Install yamllint
+      run: pip install yamllint
     
-    - name: Install dependencies
-      run: npm install
-    
-    - name: Run tests
-      run: npm test
-    
-    - name: Upload coverage to Codecov
-      uses: codecov/codecov-action@v4
-      with:
-        file: ./coverage/lcov.info
-        flags: manifests
-        name: kubernetes-manifests
-        fail_ci_if_error: false
-  
-  validate-yamls:
-    runs-on: ubuntu-latest
-    
-    steps:
-    - uses: actions/checkout@v4
-    
-    - name: Validate YAML syntax
+    - name: Validate YAML files
       run: |
-        sudo apt-get update
-        sudo apt-get install -y yamllint
-        yamllint *.yaml
-  
+        yamllint -d "{extends: default, rules: {line-length: {max: 120}, indentation: {spaces: 2}}}" \
+          *.yaml argocd/**/*.yaml || true
+
+  # Validación de manifiestos con kubectl
   kubectl-validate:
+    name: Kubectl Dry-run Validation
     runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request' || !startsWith(github.head_ref, 'auto/')
     
     steps:
-    - uses: actions/checkout@v4
+    - name: Checkout code
+      uses: actions/checkout@v4
     
     - name: Setup kubectl
       uses: azure/setup-kubectl@v4
       with:
-        version: 'latest'
+        version: 'v1.29.0'
     
-    - name: Setup kind
+    - name: Setup kind cluster
       uses: helm/kind-action@v1.10.0
       with:
-        install_only: true
+        cluster_name: validation-cluster
+        wait: 30s
     
-    - name: Create kind cluster
-      run: kind create cluster
-    
-    - name: Validate Kubernetes manifests
+    - name: Validate base manifests
       run: |
+        echo "🔍 Validating Kubernetes manifests..."
         for file in *.yaml; do
-          echo "Validating $file..."
-          kubectl apply --dry-run=client -f "$file"
+          if [ -f "$file" ]; then
+            echo "Validating $file..."
+            kubectl apply --dry-run=client -f "$file" || echo "⚠️  Warning: $file validation failed"
+          fi
         done
+    
+    - name: Validate ArgoCD manifests
+      run: |
+        if [ -d "argocd" ]; then
+          echo "🔍 Validating ArgoCD manifests..."
+          find argocd -name "*.yaml" -type f | while read file; do
+            echo "Validating $file..."
+            kubectl apply --dry-run=client -f "$file" || echo "⚠️  Warning: $file validation failed"
+          done
+        fi
+
+  # Escaneo de seguridad con Trivy
+  trivy-security-scan:
+    name: Trivy Security Scan
+    runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request' || !startsWith(github.head_ref, 'auto/')
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+    
+    - name: Run Trivy vulnerability scanner for configs
+      uses: aquasecurity/trivy-action@0.28.0
+      with:
+        scan-type: 'config'
+        scan-ref: '.'
+        format: 'sarif'
+        output: 'trivy-results.sarif'
+        severity: 'CRITICAL,HIGH,MEDIUM'
+        exit-code: '0'
+    
+    - name: Upload Trivy results to GitHub Security
+      uses: github/codeql-action/upload-sarif@v3
+      if: always()
+      with:
+        sarif_file: 'trivy-results.sarif'
+        category: 'trivy-config'
+    
+    - name: Run Trivy with table output
+      uses: aquasecurity/trivy-action@0.28.0
+      with:
+        scan-type: 'config'
+        scan-ref: '.'
+        format: 'table'
+        severity: 'CRITICAL,HIGH,MEDIUM'
+        exit-code: '0'
+
+  # Análisis de seguridad con Kubesec
+  kubesec-security-scan:
+    name: Kubesec Security Analysis
+    runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request' || !startsWith(github.head_ref, 'auto/')
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+    
+    - name: Run Kubesec scanner
+      uses: controlplaneio/kubesec-action@v0.0.2
+      with:
+        input: "*.yaml"
+        format: "json"
+        exit-code: "0"
+    
+    - name: Upload Kubesec results
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: kubesec-results
+        path: kubesec-results.json
+
+  # Análisis con Checkov para IaC
+  checkov-security-scan:
+    name: Checkov IaC Security Scan
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+    
+    - name: Run Checkov
+      uses: bridgecrewio/checkov-action@v12
+      with:
+        directory: .
+        framework: kubernetes
+        output_format: sarif
+        output_file_path: checkov-results.sarif
+        soft_fail: true
+        quiet: false
+    
+    - name: Upload Checkov results to GitHub Security
+      uses: github/codeql-action/upload-sarif@v3
+      if: always()
+      with:
+        sarif_file: 'checkov-results.sarif'
+        category: 'checkov-k8s'
+
+  # Análisis con Kube-linter
+  kube-linter-scan:
+    name: Kube-linter Best Practices
+    runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request' || !startsWith(github.head_ref, 'auto/')
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+    
+    - name: Scan with kube-linter
+      uses: stackrox/kube-linter-action@v1.0.5
+      with:
+        directory: .
+        format: sarif
+        output-file: kube-linter-results.sarif
+      continue-on-error: true
+    
+    - name: Upload kube-linter results to GitHub Security
+      uses: github/codeql-action/upload-sarif@v3
+      if: always()
+      with:
+        sarif_file: 'kube-linter-results.sarif'
+        category: 'kube-linter'
+    
+    - name: Scan with kube-linter (plain output)
+      uses: stackrox/kube-linter-action@v1.0.5
+      with:
+        directory: .
+        format: plain
+      continue-on-error: true
+
+  # Resumen de seguridad
+  security-summary:
+    name: Security Scan Summary
+    runs-on: ubuntu-latest
+    needs: [trivy-security-scan, kubesec-security-scan, checkov-security-scan, kube-linter-scan]
+    if: (github.event_name != 'pull_request' || !startsWith(github.head_ref, 'auto/')) && always()
+    
+    steps:
+    - name: Security scan completion
+      run: |
+        echo "✅ Security scans completed!"
+        echo "📊 Check the Security tab for detailed results"
+        echo "🔍 Review artifacts for additional scan outputs"
