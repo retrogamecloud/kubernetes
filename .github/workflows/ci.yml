@@ -92,6 +92,8 @@ jobs:
         output: 'trivy-results.sarif'
         severity: 'CRITICAL,HIGH,MEDIUM'
         exit-code: '0'
+        skip-dirs: '.git,.github'
+        scanners: 'config,secret'
     
     - name: Upload Trivy results to GitHub Security
       uses: github/codeql-action/upload-sarif@v4
@@ -126,7 +128,7 @@ jobs:
         for file in *.yaml; do
           if [ -f "$file" ]; then
             echo "Scanning $file..."
-            docker run --rm -v $(pwd):/workspace controlplane/kubesec:v2 scan "/workspace/$file" >> kubesec-results.json || true
+            docker run --rm -v $(pwd):/workspace kubesec/kubesec:v2 scan "/workspace/$file" >> kubesec-results.json || true
           fi
         done
         
@@ -134,7 +136,7 @@ jobs:
         if [ -d "argocd" ]; then
           find argocd -name "*.yaml" -type f | while read file; do
             echo "Scanning $file..."
-            docker run --rm -v $(pwd):/workspace controlplane/kubesec:v2 scan "/workspace/$file" >> kubesec-results.json || true
+            docker run --rm -v $(pwd):/workspace kubesec/kubesec:v2 scan "/workspace/$file" >> kubesec-results.json || true
           done
         fi
         
