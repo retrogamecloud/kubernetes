@@ -11,6 +11,7 @@ permissions:
   contents: read
   security-events: write
   pull-requests: write
+  actions: read
 
 jobs:
   # Validación básica de sintaxis YAML
@@ -93,8 +94,9 @@ jobs:
         exit-code: '0'
     
     - name: Upload Trivy results to GitHub Security
-      uses: github/codeql-action/upload-sarif@v3
+      uses: github/codeql-action/upload-sarif@v4
       if: always()
+      continue-on-error: true
       with:
         sarif_file: 'trivy-results.sarif'
         category: 'trivy-config'
@@ -119,11 +121,27 @@ jobs:
       uses: actions/checkout@v4
     
     - name: Run Kubesec scanner
-      uses: controlplaneio/kubesec-action@v0.0.2
-      with:
-        input: "*.yaml"
-        format: "json"
-        exit-code: "0"
+      run: |
+        # Escanear archivos YAML en el directorio raíz
+        for file in *.yaml; do
+          if [ -f "$file" ]; then
+            echo "Scanning $file..."
+            docker run --rm -v $(pwd):/workspace controlplane/kubesec:v2 scan "/workspace/$file" >> kubesec-results.json || true
+          fi
+        done
+        
+        # Escanear archivos YAML en argocd/
+        if [ -d "argocd" ]; then
+          find argocd -name "*.yaml" -type f | while read file; do
+            echo "Scanning $file..."
+            docker run --rm -v $(pwd):/workspace controlplane/kubesec:v2 scan "/workspace/$file" >> kubesec-results.json || true
+          done
+        fi
+        
+        # Crear archivo vacío si no se generó ningún resultado
+        if [ ! -f kubesec-results.json ]; then
+          echo "[]" > kubesec-results.json
+        fi
     
     - name: Upload Kubesec results
       if: always()
@@ -147,15 +165,16 @@ jobs:
         directory: .
         framework: kubernetes
         output_format: sarif
-        output_file_path: checkov-results.sarif
+        output_file_path: results.sarif
         soft_fail: true
         quiet: false
     
     - name: Upload Checkov results to GitHub Security
-      uses: github/codeql-action/upload-sarif@v3
+      uses: github/codeql-action/upload-sarif@v4
       if: always()
+      continue-on-error: true
       with:
-        sarif_file: 'checkov-results.sarif'
+        sarif_file: 'results.sarif'
         category: 'checkov-k8s'
 
   # Análisis con Kube-linter
@@ -177,8 +196,9 @@ jobs:
       continue-on-error: true
     
     - name: Upload kube-linter results to GitHub Security
-      uses: github/codeql-action/upload-sarif@v3
+      uses: github/codeql-action/upload-sarif@v4
       if: always()
+      continue-on-error: true
       with:
         sarif_file: 'kube-linter-results.sarif'
         category: 'kube-linter'
