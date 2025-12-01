@@ -22,7 +22,7 @@ jobs:
     
     steps:
     - name: Checkout code
-      uses: actions/checkout@v4
+      uses: actions/checkout@v6
     
     - name: Install yamllint
       run: pip install yamllint
@@ -40,7 +40,7 @@ jobs:
     
     steps:
     - name: Checkout code
-      uses: actions/checkout@v4
+      uses: actions/checkout@v6
     
     - name: Setup kubectl
       uses: azure/setup-kubectl@v4
@@ -48,7 +48,7 @@ jobs:
         version: 'v1.29.0'
     
     - name: Setup kind cluster
-      uses: helm/kind-action@v1.10.0
+      uses: helm/kind-action@v1.13.0
       with:
         cluster_name: validation-cluster
         wait: 30s
@@ -81,10 +81,10 @@ jobs:
     
     steps:
     - name: Checkout code
-      uses: actions/checkout@v4
+      uses: actions/checkout@v6
     
     - name: Run Trivy vulnerability scanner for configs
-      uses: aquasecurity/trivy-action@0.28.0
+      uses: aquasecurity/trivy-action@0.33.1
       with:
         scan-type: 'config'
         scan-ref: '.'
@@ -102,7 +102,7 @@ jobs:
         category: 'trivy-config'
     
     - name: Run Trivy with table output
-      uses: aquasecurity/trivy-action@0.28.0
+      uses: aquasecurity/trivy-action@0.33.1
       with:
         scan-type: 'config'
         scan-ref: '.'
@@ -118,7 +118,7 @@ jobs:
     
     steps:
     - name: Checkout code
-      uses: actions/checkout@v4
+      uses: actions/checkout@v6
     
     - name: Run Kubesec scanner
       run: |
@@ -145,7 +145,7 @@ jobs:
     
     - name: Upload Kubesec results
       if: always()
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v5
       with:
         name: kubesec-results
         path: kubesec-results.json
@@ -157,7 +157,7 @@ jobs:
     
     steps:
     - name: Checkout code
-      uses: actions/checkout@v4
+      uses: actions/checkout@v6
     
     - name: Run Checkov
       uses: bridgecrewio/checkov-action@v12
@@ -185,10 +185,10 @@ jobs:
     
     steps:
     - name: Checkout code
-      uses: actions/checkout@v4
+      uses: actions/checkout@v6
     
     - name: Scan with kube-linter
-      uses: stackrox/kube-linter-action@v1.0.5
+      uses: stackrox/kube-linter-action@v1.0.7
       with:
         directory: .
         format: sarif
@@ -204,7 +204,7 @@ jobs:
         category: 'kube-linter'
     
     - name: Scan with kube-linter (plain output)
-      uses: stackrox/kube-linter-action@v1.0.5
+      uses: stackrox/kube-linter-action@v1.0.7
       with:
         directory: .
         format: plain
