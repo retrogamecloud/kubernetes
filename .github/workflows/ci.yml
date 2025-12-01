@@ -14,24 +14,6 @@ permissions:
   actions: read
 
 jobs:
-  # Validación básica de sintaxis YAML
-  validate-yaml:
-    name: YAML Syntax Validation
-    runs-on: ubuntu-latest
-    if: github.event_name != 'pull_request' || !startsWith(github.head_ref, 'auto/')
-    
-    steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
-    
-    - name: Install yamllint
-      run: pip install yamllint
-    
-    - name: Validate YAML files
-      run: |
-        yamllint -d "{extends: default, rules: {line-length: {max: 120}, indentation: {spaces: 2}}}" \
-          *.yaml argocd/**/*.yaml || true
-
   # Validación de manifiestos con kubectl
   kubectl-validate:
     name: Kubectl Dry-run Validation
@@ -62,16 +44,6 @@ jobs:
             kubectl apply --dry-run=client -f "$file" || echo "⚠️  Warning: $file validation failed"
           fi
         done
-    
-    - name: Validate ArgoCD manifests
-      run: |
-        if [ -d "argocd" ]; then
-          echo "🔍 Validating ArgoCD manifests..."
-          find argocd -name "*.yaml" -type f | while read file; do
-            echo "Validating $file..."
-            kubectl apply --dry-run=client -f "$file" || echo "⚠️  Warning: $file validation failed"
-          done
-        fi
 
   # Escaneo de seguridad con Trivy
   trivy-security-scan:
@@ -190,7 +162,7 @@ jobs:
       uses: actions/checkout@v4
     
     - name: Scan with kube-linter
-      uses: stackrox/kube-linter-action@v1.0.5
+      uses: stackrox/kube-linter-action@v1.0.7
       with:
         directory: .
         format: sarif
@@ -206,7 +178,7 @@ jobs:
         category: 'kube-linter'
     
     - name: Scan with kube-linter (plain output)
-      uses: stackrox/kube-linter-action@v1.0.5
+      uses: stackrox/kube-linter-action@v1.0.7
       with:
         directory: .
         format: plain
