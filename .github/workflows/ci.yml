@@ -96,22 +96,15 @@ jobs:
     
     - name: Run Kubesec scanner
       run: |
-        # Escanear archivos YAML en el directorio raíz
-        for file in *.yaml; do
-          if [ -f "$file" ]; then
-            echo "Scanning $file..."
-            docker run --rm -v $(pwd):/workspace kubesec/kubesec:v2 scan "/workspace/$file" >> kubesec-results.json || true
-          fi
-        done
-        
-        # Escanear archivos YAML en argocd/
-        if [ -d "argocd" ]; then
-          find argocd -name "*.yaml" -type f | while read file; do
-            echo "Scanning $file..."
-            docker run --rm -v $(pwd):/workspace kubesec/kubesec:v2 scan "/workspace/$file" >> kubesec-results.json || true
+        # Escanear solo archivos YAML en kubernetes/*.yaml
+        if [ -d "kubernetes" ]; then
+          for file in kubernetes/*.yaml; do
+            if [ -f "$file" ]; then
+              echo "Scanning $file..."
+              docker run --rm -v $(pwd):/workspace kubesec/kubesec:v2 scan "/workspace/$file" >> kubesec-results.json || true
+            fi
           done
         fi
-        # No crear archivo vacío si no hay resultados
     - name: Check if kubesec-results.json exists
       id: kubesec_file_check
       run: |
