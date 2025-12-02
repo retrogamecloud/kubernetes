@@ -111,14 +111,10 @@ jobs:
             docker run --rm -v $(pwd):/workspace kubesec/kubesec:v2 scan "/workspace/$file" >> kubesec-results.json || true
           done
         fi
-        
-        # Crear archivo vacío si no se generó ningún resultado
-        if [ ! -f kubesec-results.json ]; then
-          echo "[]" > kubesec-results.json
-        fi
+        # No crear archivo vacío si no hay resultados
     
     - name: Upload Kubesec results
-      if: always()
+      if: always() && (exists('kubesec-results.json'))
       uses: actions/upload-artifact@v4
       with:
         name: kubesec-results
