@@ -112,9 +112,17 @@ jobs:
           done
         fi
         # No crear archivo vacío si no hay resultados
+    - name: Check if kubesec-results.json exists
+      id: kubesec_file_check
+      run: |
+        if [ -f kubesec-results.json ]; then
+          echo "found=true" >> $GITHUB_OUTPUT
+        else
+          echo "found=false" >> $GITHUB_OUTPUT
+        fi
     
     - name: Upload Kubesec results
-      if: always() && (exists('kubesec-results.json'))
+      if: always() && steps.kubesec_file_check.outputs.found == 'true'
       uses: actions/upload-artifact@v4
       with:
         name: kubesec-results
