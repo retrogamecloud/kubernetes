@@ -20,7 +20,7 @@ spec:
     spec:
       containers:
       - name: backend
-        image: retrogamehub/backend:sha-26ff0f5
+        image: retrogamehub/backend:sha-5457326
         imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 3000
