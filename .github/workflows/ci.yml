@@ -96,13 +96,11 @@ jobs:
     
     - name: Run Kubesec scanner
       run: |
-        # Escanear solo archivos YAML en kubernetes/*.yaml
+        # Escanear todos los archivos YAML en kubernetes/ y subdirectorios
         if [ -d "kubernetes" ]; then
-          for file in kubernetes/*.yaml; do
-            if [ -f "$file" ]; then
-              echo "Scanning $file..."
-              docker run --rm -v $(pwd):/workspace kubesec/kubesec:v2 scan "/workspace/$file" >> kubesec-results.json || true
-            fi
+          find kubernetes -type f -name "*.yaml" | while read file; do
+            echo "Scanning $file..."
+            docker run --rm -v $(pwd):/workspace kubesec/kubesec:v2 scan "/workspace/$file" >> kubesec-results.json || true
           done
         fi
     - name: Check if kubesec-results.json exists
