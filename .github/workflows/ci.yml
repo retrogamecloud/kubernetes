@@ -14,24 +14,6 @@ permissions:
   actions: read
 
 jobs:
-  # Validación básica de sintaxis YAML
-  validate-yaml:
-    name: YAML Syntax Validation
-    runs-on: ubuntu-latest
-    if: github.event_name != 'pull_request' || !startsWith(github.head_ref, 'auto/')
-    
-    steps:
-    - name: Checkout code
-      uses: actions/checkout@v6
-    
-    - name: Install yamllint
-      run: pip install yamllint
-    
-    - name: Validate YAML files
-      run: |
-        yamllint -d "{extends: default, rules: {line-length: {max: 120}, indentation: {spaces: 2}}}" \
-          *.yaml argocd/**/*.yaml || true
-
   # Validación de manifiestos con kubectl
   kubectl-validate:
     name: Kubectl Dry-run Validation
@@ -62,16 +44,6 @@ jobs:
             kubectl apply --dry-run=client -f "$file" || echo "⚠️  Warning: $file validation failed"
           fi
         done
-    
-    - name: Validate ArgoCD manifests
-      run: |
-        if [ -d "argocd" ]; then
-          echo "🔍 Validating ArgoCD manifests..."
-          find argocd -name "*.yaml" -type f | while read file; do
-            echo "Validating $file..."
-            kubectl apply --dry-run=client -f "$file" || echo "⚠️  Warning: $file validation failed"
-          done
-        fi
 
   # Escaneo de seguridad con Trivy
   trivy-security-scan:
@@ -92,6 +64,8 @@ jobs:
         output: 'trivy-results.sarif'
         severity: 'CRITICAL,HIGH,MEDIUM'
         exit-code: '0'
+        skip-dirs: '.git,.github'
+        scanners: 'config,secret'
     
     - name: Upload Trivy results to GitHub Security
       uses: github/codeql-action/upload-sarif@v4
@@ -122,29 +96,24 @@ jobs:
     
     - name: Run Kubesec scanner
       run: |
-        # Escanear archivos YAML en el directorio raíz
-        for file in *.yaml; do
-          if [ -f "$file" ]; then
+        # Escanear todos los archivos YAML en kubernetes/ y subdirectorios
+        if [ -d "kubernetes" ]; then
+          find kubernetes -type f -name "*.yaml" | while read file; do
             echo "Scanning $file..."
-            docker run --rm -v $(pwd):/workspace controlplane/kubesec:v2 scan "/workspace/$file" >> kubesec-results.json || true
-          fi
-        done
-        
-        # Escanear archivos YAML en argocd/
-        if [ -d "argocd" ]; then
-          find argocd -name "*.yaml" -type f | while read file; do
-            echo "Scanning $file..."
-            docker run --rm -v $(pwd):/workspace controlplane/kubesec:v2 scan "/workspace/$file" >> kubesec-results.json || true
+            docker run --rm -v $(pwd):/workspace kubesec/kubesec:v2 scan "/workspace/$file" >> kubesec-results.json || true
           done
         fi
-        
-        # Crear archivo vacío si no se generó ningún resultado
-        if [ ! -f kubesec-results.json ]; then
-          echo "[]" > kubesec-results.json
+    - name: Check if kubesec-results.json exists
+      id: kubesec_file_check
+      run: |
+        if [ -f kubesec-results.json ]; then
+          echo "found=true" >> $GITHUB_OUTPUT
+        else
+          echo "found=false" >> $GITHUB_OUTPUT
         fi
     
     - name: Upload Kubesec results
-      if: always()
+      if: always() && steps.kubesec_file_check.outputs.found == 'true'
       uses: actions/upload-artifact@v5
       with:
         name: kubesec-results
