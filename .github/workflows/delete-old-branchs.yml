@@ -1,0 +1,163 @@
+name: Limpiar ramas automáticas antiguas
+
+on:
+  schedule:
+    # Ejecutar todos los días a las 2:00 AM UTC
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Modo dry-run (solo listar, no eliminar)'
+        required: false
+        type: boolean
+        default: true
+      days_threshold:
+        description: 'Días de inactividad antes de eliminar (por defecto: 15)'
+        required: false
+        type: number
+        default: 15
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  cleanup-old-branches:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clonar repositorio
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Limpiar ramas auto/* antiguas
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # Configuración
+          DRY_RUN="${{ github.event.inputs.dry_run || 'false' }}"
+          DAYS_THRESHOLD="${{ github.event.inputs.days_threshold || '15' }}"
+          CURRENT_DATE=$(date +%s)
+          
+          echo "## 🧹 Limpieza de ramas automáticas antiguas" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "- **Umbral de días**: ${DAYS_THRESHOLD}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Modo**: $([ "$DRY_RUN" = "true" ] && echo "DRY-RUN (sin eliminar)" || echo "PRODUCCIÓN (eliminando)")" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          
+          # Obtener todas las ramas que empiezan con "auto/"
+          BRANCHES=$(git branch -r | grep 'origin/auto/' | sed 's|origin/||' | sed 's/^[[:space:]]*//' || true)
+          
+          if [ -z "$BRANCHES" ]; then
+            echo "ℹ️ No se encontraron ramas auto/*" >> $GITHUB_STEP_SUMMARY
+            exit 0
+          fi
+          
+          TOTAL_BRANCHES=0
+          DELETED_BRANCHES=0
+          KEPT_BRANCHES=0
+          
+          echo "### 📋 Ramas analizadas:" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          
+          while IFS= read -r branch; do
+            [ -z "$branch" ] && continue
+            TOTAL_BRANCHES=$((TOTAL_BRANCHES + 1))
+            
+            echo "🔍 Analizando rama: ${branch}"
+            
+            # Verificar si hay PR para esta rama (abierta o cerrada)
+            PR_DATA=$(gh pr list --head "${branch}" --state all --json state,closedAt --jq '.[0]' 2>/dev/null || echo "")
+            
+            if [ -z "$PR_DATA" ] || [ "$PR_DATA" = "null" ]; then
+              echo "  ℹ️ No hay PR asociada, conservando rama"
+              echo "- ✅ \`${branch}\` - Sin PR asociada" >> $GITHUB_STEP_SUMMARY
+              KEPT_BRANCHES=$((KEPT_BRANCHES + 1))
+              continue
+            fi
+            
+            PR_STATE=$(echo "$PR_DATA" | jq -r '.state')
+            
+            if [ "$PR_STATE" = "OPEN" ]; then
+              echo "  ℹ️ PR abierta, conservando rama"
+              echo "- ✅ \`${branch}\` - PR abierta" >> $GITHUB_STEP_SUMMARY
+              KEPT_BRANCHES=$((KEPT_BRANCHES + 1))
+              continue
+            fi
+            
+            # PR está cerrada, verificar cuánto tiempo lleva cerrada
+            PR_CLOSED_AT=$(echo "$PR_DATA" | jq -r '.closedAt')
+            
+            if [ -z "$PR_CLOSED_AT" ] || [ "$PR_CLOSED_AT" = "null" ]; then
+              echo "  ⚠️ No se pudo obtener fecha de cierre de PR, conservando rama"
+              echo "- ⚠️ \`${branch}\` - Error obteniendo fecha de cierre" >> $GITHUB_STEP_SUMMARY
+              KEPT_BRANCHES=$((KEPT_BRANCHES + 1))
+              continue
+            fi
+            
+            PR_CLOSED_TIMESTAMP=$(date -d "$PR_CLOSED_AT" +%s 2>/dev/null || echo "0")
+            
+            if [ "$PR_CLOSED_TIMESTAMP" = "0" ]; then
+              echo "  ⚠️ Error parseando fecha de cierre, conservando rama"
+              echo "- ⚠️ \`${branch}\` - Error parseando fecha" >> $GITHUB_STEP_SUMMARY
+              KEPT_BRANCHES=$((KEPT_BRANCHES + 1))
+              continue
+            fi
+            
+            DAYS_CLOSED=$(( (CURRENT_DATE - PR_CLOSED_TIMESTAMP) / 86400 ))
+            
+            echo "  📅 PR cerrada hace ${DAYS_CLOSED} días"
+            
+            # Decidir si eliminar
+            if [ "$DAYS_CLOSED" -ge "$DAYS_THRESHOLD" ]; then
+              if [ "$DRY_RUN" = "true" ]; then
+                echo "  🗑️ [DRY-RUN] Se eliminaría: ${branch} (PR cerrada hace ${DAYS_CLOSED} días)"
+                echo "- 🗑️ [DRY-RUN] \`${branch}\` - PR cerrada hace ${DAYS_CLOSED} días" >> $GITHUB_STEP_SUMMARY
+                DELETED_BRANCHES=$((DELETED_BRANCHES + 1))
+              else
+                echo "  🗑️ Eliminando rama: ${branch} (PR cerrada hace ${DAYS_CLOSED} días)"
+                
+                if git push origin --delete "${branch}" 2>/dev/null; then
+                  echo "  ✅ Rama eliminada: ${branch}"
+                  echo "- ❌ \`${branch}\` - Eliminada (PR cerrada hace ${DAYS_CLOSED} días)" >> $GITHUB_STEP_SUMMARY
+                  DELETED_BRANCHES=$((DELETED_BRANCHES + 1))
+                else
+                  echo "  ⚠️ Error al eliminar rama: ${branch}"
+                  echo "- ⚠️ \`${branch}\` - Error al eliminar" >> $GITHUB_STEP_SUMMARY
+                fi
+              fi
+            else
+              echo "  ✅ PR cerrada recientemente, conservando (${DAYS_CLOSED} días)"
+              echo "- ✅ \`${branch}\` - PR cerrada hace ${DAYS_CLOSED} días (< ${DAYS_THRESHOLD})" >> $GITHUB_STEP_SUMMARY
+              KEPT_BRANCHES=$((KEPT_BRANCHES + 1))
+            fi
+            
+          done <<< "$BRANCHES"
+          
+          # Resumen final
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### 📊 Resumen:" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "- **Total de ramas analizadas**: ${TOTAL_BRANCHES}" >> $GITHUB_STEP_SUMMARY
+          
+          if [ "$DRY_RUN" = "true" ]; then
+            echo "- **Ramas que se eliminarían**: ${DELETED_BRANCHES}" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "- **Ramas eliminadas**: ${DELETED_BRANCHES}" >> $GITHUB_STEP_SUMMARY
+          fi
+          
+          echo "- **Ramas conservadas**: ${KEPT_BRANCHES}" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          
+          if [ "$DRY_RUN" = "true" ] && [ "$DELETED_BRANCHES" -gt 0 ]; then
+            echo "ℹ️ **Nota**: Ejecuta el workflow con \`dry_run=false\` para eliminar las ramas." >> $GITHUB_STEP_SUMMARY
+          fi
+          
+          echo "✅ Limpieza completada"
+
+      - name: Notificar si hay errores
+        if: failure()
+        run: |
+          echo "## ❌ Error en limpieza de ramas" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "El workflow de limpieza falló. Revisa los logs para más detalles." >> $GITHUB_STEP_SUMMARY
