@@ -18,6 +18,13 @@ spec:
       annotations:
         gitops-test: "deployed-via-argocd"
     spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 10001
+        fsGroup: 10002
+        seccompProfile:
+          type: RuntimeDefault
       containers:
       - name: backend
         image: retrogamehub/backend:sha-15ea741
@@ -27,7 +34,11 @@ spec:
           name: http
           protocol: TCP
         securityContext:
+          allowPrivilegeEscalation: false
           readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+              - ALL
         env:
         - name: NODE_ENV
           value: "production"

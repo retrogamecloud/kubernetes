@@ -18,13 +18,24 @@ spec:
       annotations:
         configmap.reloader.stakater.com/reload: "frontend-replacer"
     spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 10001
+        fsGroup: 10002
+        seccompProfile:
+          type: RuntimeDefault
       # Init container 1: Copiar archivos de la imagen al volumen compartido
       initContainers:
       - name: copy-files
         image: retrogamehub/frontend:sha-f7b5ac5
         command: ["sh", "-c", "cp -r /app/* /shared/ && cp -r /app/.[^.]* /shared/ 2>/dev/null || true && ls -la /shared"]
         securityContext:
+          allowPrivilegeEscalation: false
           readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+              - ALL
         volumeMounts:
         - name: app-files
           mountPath: /shared
@@ -34,7 +45,11 @@ spec:
         image: busybox:1.35
         command: ["sh", "/scripts/replace-urls.sh"]
         securityContext:
+          allowPrivilegeEscalation: false
           readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+              - ALL
         env:
         - name: LOAD_BALANCER_URL
           valueFrom:
@@ -61,7 +76,11 @@ spec:
           name: http
           protocol: TCP
         securityContext:
+          allowPrivilegeEscalation: false
           readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+              - ALL
         env:
         - name: NODE_ENV
           value: "production"
