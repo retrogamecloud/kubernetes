@@ -36,6 +36,13 @@ spec:
           capabilities:
             drop:
               - ALL
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 100m
+            memory: 128Mi
         volumeMounts:
         - name: app-files
           mountPath: /shared
@@ -50,6 +57,13 @@ spec:
           capabilities:
             drop:
               - ALL
+        resources:
+          requests:
+            cpu: 50m
+            memory: 32Mi
+          limits:
+            cpu: 100m
+            memory: 64Mi
         env:
         - name: LOAD_BALANCER_URL
           valueFrom:
@@ -81,6 +95,13 @@ spec:
           capabilities:
             drop:
               - ALL
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: 300m
+            memory: 256Mi
         env:
         - name: NODE_ENV
           value: "production"
