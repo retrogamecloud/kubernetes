@@ -42,7 +42,7 @@ spec:
           protocol: TCP
         securityContext:
           allowPrivilegeEscalation: false
-          readOnlyRootFilesystem: true
+          readOnlyRootFilesystem: false
           capabilities:
             drop:
             - ALL
@@ -72,8 +72,6 @@ spec:
           mountPath: /usr/local/kong/pids
         - name: kong-ssl
           mountPath: /usr/local/kong/ssl
-        securityContext:
-          readOnlyRootFilesystem: false
         resources:
           requests:
             cpu: 200m
