@@ -3,7 +3,7 @@ kind: Kustomization
 
 namespace: retrogame
 
-bases:
+resources:
   - ../../base
 
 # Aquí se pueden añadir patches específicos de producción
