@@ -37,12 +37,9 @@ data:
               max_age: 3600
           - name: response-transformer
             config:
-              add:
-                json:
-                  - "accessToken:$(body.token)"
-              remove:
-                json:
-                  - "token"
+              rename:
+                body:
+                  - "token:accessToken"
           - name: rate-limiting
             config:
               minute: 100
