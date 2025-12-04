@@ -72,6 +72,8 @@ spec:
           mountPath: /usr/local/kong/pids
         - name: kong-ssl
           mountPath: /usr/local/kong/ssl
+        securityContext:
+          readOnlyRootFilesystem: false
         resources:
           requests:
             cpu: 200m
