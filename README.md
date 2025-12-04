@@ -4,8 +4,34 @@ Bienvenido a **Retro Game Hub**, una plataforma web para jugar juegos clásicos 
 
 ---
 
-## 📖 Tabla de Contenidos
+## 📖 Descripción del Repositorio
 
+Este repositorio contiene todos los manifiestos de Kubernetes (.yaml) necesarios para desplegar RetroGameCloud en clusters locales (Minikube) o en AWS EKS (Elastic Kubernetes Service). 
+
+**Características principales:**
+- ✅ Manifiestos YAML para Backend, Frontend, Kong Gateway, CDN y PostgreSQL
+- ✅ Configuración GitOps con Argo CD para despliegue automático desde Git
+- ✅ Monitoreo completo con Prometheus + Grafana + AlertManager
+- ✅ Auto-escalado inteligente con Karpenter
+- ✅ Respaldos automáticos de base de datos
+- ✅ Validación de seguridad (RBAC, Network Policies, Sealed Secrets)
+- ✅ Integración con AWS Secrets Manager y IAM
+
+**Servicios orquestados:**
+1. **Backend API** - Node.js/Express, autenticación JWT, gestión de usuarios y puntuaciones
+2. **Frontend** - Servidor HTTP con interfaz web responsiva
+3. **Kong Gateway** - API Gateway con rate-limiting y CORS
+4. **CDN** - Nginx para servir assets estáticos (juegos .jsdos, imágenes)
+5. **PostgreSQL** - Base de datos relacional con persistencia multi-AZ
+6. **ArgoCD** - GitOps para sincronización automática desde Git
+7. **Prometheus + Grafana** - Monitoreo y visualización de métricas
+
+---
+
+## 📋 Tabla de Contenidos
+
+- [Descripción del Repositorio](#-descripción-del-repositorio)
+- [Stack Tecnológico](#-stack-tecnológico)
 - [Arquitectura de Microservicios](#-arquitectura-de-microservicios)
 - [Prerrequisitos](#-prerrequisitos)
 - [Imágenes Docker Utilizadas](#-imágenes-docker-utilizadas)
@@ -19,7 +45,56 @@ Bienvenido a **Retro Game Hub**, una plataforma web para jugar juegos clásicos 
 
 ---
 
-## 🎮 Arquitectura de Microservicios
+## 📦 Stack Tecnológico
+
+### Orquestación y Container
+
+| Componente | Versión | Descripción |
+|---|---|---|
+| **Kubernetes** | 1.34 | Orquestación de contenedores |
+| **Minikube** | 1.37.0+ | Cluster local para desarrollo |
+| **Docker** | 20.10+ | Container runtime |
+| **kubectl** | 1.34+ | CLI para Kubernetes |
+
+### GitOps y Automatización
+
+| Componente | Versión | Descripción |
+|---|---|---|
+| **Argo CD** | v2.10+ | GitOps deployment automation |
+| **Karpenter** | Latest | Auto-scaling inteligente de nodos |
+| **Sealed Secrets** | Latest | Encriptación de secretos en Git |
+
+### Monitoreo y Observabilidad
+
+| Componente | Versión | Descripción |
+|---|---|---|
+| **Prometheus** | Latest | Recolección de métricas |
+| **Grafana** | Latest | Visualización de dashboards |
+| **AlertManager** | Latest | Gestión y enrutamiento de alertas |
+| **kube-state-metrics** | Latest | Métricas de estado de K8s |
+| **node-exporter** | Latest | Métricas de nodos |
+
+### Aplicaciones
+
+| Componente | Versión | Descripción |
+|---|---|---|
+| **Backend** | Latest | API Node.js/Express |
+| **Frontend** | Latest | Aplicación web HTML/CSS/JS |
+| **Kong Gateway** | 3.3-alpine | API Gateway y LB |
+| **PostgreSQL** | 15-alpine | Base de datos relacional |
+| **Nginx CDN** | Latest | Servidor de assets estáticos |
+
+### Integración con AWS
+
+| Servicio | Descripción |
+|---|---|
+| **AWS EKS** | Kubernetes gestionado en AWS |
+| **AWS Secrets Manager** | Gestión centralizada de secretos |
+| **AWS IAM** | Autenticación y autorización |
+| **AWS RDS** | Base de datos relacional gestionada (alternativa a BD en K8s) |
+| **AWS CloudWatch** | Logs y monitoreo centralizado |
+
+---
 
 El proyecto está compuesto por los siguientes servicios:
 
@@ -753,11 +828,7 @@ Este proyecto es parte de un ejercicio educativo del bootcamp **KC12 DevOps**.
 
 ## 🤝 Contribuciones
 
-Si encuentras algún problema o tienes sugerencias:
-
-1. Abre un issue en el repositorio
-2. Describe el problema o mejora
-3. Si es posible, incluye logs y pasos para reproducir
+Este es un proyecto privado de práctica educativa. Para cambios o mejoras, coordina directamente con el equipo.
 
 ---
 
@@ -1094,12 +1165,8 @@ route:
 
 receivers:
 - name: 'default'
-  email_configs:
-  - to: 'ops@retrogamehub.games'
-    from: 'alerts@retrogamehub.games'
-    smarthost: 'smtp.gmail.com:587'
-    auth_username: 'alerts@retrogamehub.games'
-    auth_password: '<app-password>'
+  # Configurar destino de alertas según tu infraestructura
+  # (email, Slack, webhook, etc.)
 EOF
 
 kubectl apply -f alertmanager-config.yaml -n monitoring
@@ -1252,12 +1319,6 @@ Ver: [SECRETS-STRATEGY.md](./../.github/docs/SECRETS-STRATEGY.md)
 - `sealed-secrets` para encriptación en git
 - AWS Secrets Manager para gestión centralizada
 - Rotación automática de credenciales
-
----
-
-## 🤝 Contribuir
-
-Ver: [CONTRIBUTING.md](./../.github/CONTRIBUTING.md)
 
 ---
 

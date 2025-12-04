@@ -233,12 +233,6 @@ kubeval --kubernetes-version 1.34 02-backend.yaml
 
 ---
 
-## 🤝 Contribuir
-
-Ver: [CONTRIBUTING.md](../../.github/CONTRIBUTING.md)
-
----
-
 **Última actualización:** 1 de diciembre de 2025  
 **Versión:** 2.0  
 **Mantenedor:** RetroGameCloud DevOps Team
