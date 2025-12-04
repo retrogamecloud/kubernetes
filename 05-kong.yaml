@@ -93,6 +93,13 @@ spec:
       labels:
         app: kong
     spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 10001
+        fsGroup: 10002
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: kong
           # Imagen de Kong desde DockerHub - v1.0.19 (sha-d920c57)
@@ -102,6 +109,19 @@ spec:
           ports:
             - containerPort: 8000 # Proxy
             - containerPort: 8001 # Admin
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 200m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
           env:
             - name: KONG_DATABASE
               value: "off"

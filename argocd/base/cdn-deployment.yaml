@@ -13,6 +13,13 @@ spec:
       labels:
         app: cdn
     spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 10001
+        fsGroup: 10002
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: cdn
           image: retrogamehub/gamescdn:sha-0f69884
@@ -20,6 +27,12 @@ spec:
           ports:
             - containerPort: 80
               name: http
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
           resources:
             requests:
               cpu: 100m

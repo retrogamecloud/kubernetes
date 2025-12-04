@@ -128,11 +128,31 @@ spec:
       labels:
         app: postgres-db
     spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        runAsGroup: 999
+        fsGroup: 999
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: postgres
           image: postgres:15-alpine
           ports:
             - containerPort: 5432
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: 1000m
+              memory: 1Gi
           envFrom:
             - secretRef:
                 name: postgres-secret
@@ -141,10 +161,18 @@ spec:
               mountPath: /var/lib/postgresql/data
             - name: postgres-init-db
               mountPath: /docker-entrypoint-initdb.d
+            - name: postgres-tmp
+              mountPath: /tmp
+            - name: postgres-var-run
+              mountPath: /var/run/postgresql
       volumes:
         - name: postgres-init-db
           configMap:
             name: postgres-init-cm
+        - name: postgres-tmp
+          emptyDir: {}
+        - name: postgres-var-run
+          emptyDir: {}
 
   # Definición del volumen persistente
   volumeClaimTemplates:

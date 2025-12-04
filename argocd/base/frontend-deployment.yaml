@@ -18,11 +18,31 @@ spec:
       annotations:
         configmap.reloader.stakater.com/reload: "frontend-replacer"
     spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 10001
+        fsGroup: 10002
+        seccompProfile:
+          type: RuntimeDefault
       # Init container 1: Copiar archivos de la imagen al volumen compartido
       initContainers:
       - name: copy-files
         image: retrogamehub/frontend:sha-f7b5ac5
         command: ["sh", "-c", "cp -r /app/* /shared/ && cp -r /app/.[^.]* /shared/ 2>/dev/null || true && ls -la /shared"]
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+              - ALL
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 100m
+            memory: 128Mi
         volumeMounts:
         - name: app-files
           mountPath: /shared
@@ -31,6 +51,19 @@ spec:
       - name: url-replacer
         image: busybox:1.35
         command: ["sh", "/scripts/replace-urls.sh"]
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+              - ALL
+        resources:
+          requests:
+            cpu: 50m
+            memory: 32Mi
+          limits:
+            cpu: 100m
+            memory: 64Mi
         env:
         - name: LOAD_BALANCER_URL
           valueFrom:
@@ -56,6 +89,19 @@ spec:
         - containerPort: 8080
           name: http
           protocol: TCP
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+              - ALL
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: 300m
+            memory: 256Mi
         env:
         - name: NODE_ENV
           value: "production"

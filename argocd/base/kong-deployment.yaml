@@ -16,6 +16,13 @@ spec:
         app: kong
         component: api-gateway
     spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 10001
+        fsGroup: 10002
+        seccompProfile:
+          type: RuntimeDefault
       containers:
       - name: kong
         image: retrogamehub/kong:sha-d920c57
@@ -33,6 +40,12 @@ spec:
         - containerPort: 8444
           name: admin-ssl
           protocol: TCP
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+              - ALL
         env:
         - name: KONG_DATABASE
           value: "off"
