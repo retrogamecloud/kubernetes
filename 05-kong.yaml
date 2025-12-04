@@ -95,7 +95,7 @@ spec:
     spec:
       securityContext:
         runAsNonRoot: true
-        runAsUser: 1000
+        runAsUser: 10000
         runAsGroup: 10001
         fsGroup: 10002
         seccompProfile:
