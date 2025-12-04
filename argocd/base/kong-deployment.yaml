@@ -70,6 +70,8 @@ spec:
           mountPath: /usr/local/kong/logs
         - name: kong-pids
           mountPath: /usr/local/kong/pids
+        - name: kong-ssl
+          mountPath: /usr/local/kong/ssl
         resources:
           requests:
             cpu: 200m
@@ -102,4 +104,6 @@ spec:
       - name: kong-logs
         emptyDir: {}
       - name: kong-pids
+        emptyDir: {}
+      - name: kong-ssl
         emptyDir: {}
