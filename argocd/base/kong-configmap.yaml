@@ -38,8 +38,7 @@ data:
           - name: response-transformer
             config:
               rename:
-                body:
-                  - "token:accessToken"
+                - "token:accessToken"
           - name: rate-limiting
             config:
               minute: 100
