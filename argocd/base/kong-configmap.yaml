@@ -35,6 +35,14 @@ data:
                 - Authorization
               credentials: true
               max_age: 3600
+          - name: response-transformer
+            config:
+              add:
+                json:
+                  - "accessToken:$(body.token)"
+              remove:
+                json:
+                  - "token"
           - name: rate-limiting
             config:
               minute: 100
