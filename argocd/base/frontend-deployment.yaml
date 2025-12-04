@@ -21,7 +21,7 @@ spec:
       # Init container 1: Copiar archivos de la imagen al volumen compartido
       initContainers:
       - name: copy-files
-        image: retrogamehub/frontend:sha-b059b02
+        image: retrogamehub/frontend:sha-d3b6c93
         command: ["sh", "-c", "cp -r /app/* /shared/ && cp -r /app/.[^.]* /shared/ 2>/dev/null || true && ls -la /shared"]
         volumeMounts:
         - name: app-files
@@ -31,6 +31,11 @@ spec:
       - name: url-replacer
         image: busybox:1.35
         command: ["sh", "/scripts/replace-urls.sh"]
+        env:
+        - name: LOAD_BALANCER_URL
+          value: "https://retrogamehub.games/api"
+        - name: CDN_URL
+          value: "https://retrogamehub.games/cdn"
         volumeMounts:
         - name: app-files
           mountPath: /app
@@ -39,7 +44,7 @@ spec:
       
       containers:
       - name: frontend
-        image: retrogamehub/frontend:sha-b059b02
+        image: retrogamehub/frontend:sha-d3b6c93
         imagePullPolicy: Always
         ports:
         - containerPort: 8080
