@@ -66,8 +66,10 @@ spec:
           mountPath: /etc/kong
         - name: tmp
           mountPath: /tmp
-        - name: kong-prefix
-          mountPath: /usr/local/kong
+        - name: kong-logs
+          mountPath: /usr/local/kong/logs
+        - name: kong-pids
+          mountPath: /usr/local/kong/pids
         resources:
           requests:
             cpu: 200m
@@ -97,5 +99,7 @@ spec:
           name: kong-config
       - name: tmp
         emptyDir: {}
-      - name: kong-prefix
+      - name: kong-logs
+        emptyDir: {}
+      - name: kong-pids
         emptyDir: {}
