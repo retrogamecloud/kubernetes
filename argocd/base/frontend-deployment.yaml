@@ -23,6 +23,8 @@ spec:
       - name: copy-files
         image: retrogamehub/frontend:sha-f7b5ac5
         command: ["sh", "-c", "cp -r /app/* /shared/ && cp -r /app/.[^.]* /shared/ 2>/dev/null || true && ls -la /shared"]
+        securityContext:
+          readOnlyRootFilesystem: true
         volumeMounts:
         - name: app-files
           mountPath: /shared
@@ -31,6 +33,8 @@ spec:
       - name: url-replacer
         image: busybox:1.35
         command: ["sh", "/scripts/replace-urls.sh"]
+        securityContext:
+          readOnlyRootFilesystem: true
         env:
         - name: LOAD_BALANCER_URL
           valueFrom:
@@ -56,6 +60,8 @@ spec:
         - containerPort: 8080
           name: http
           protocol: TCP
+        securityContext:
+          readOnlyRootFilesystem: true
         env:
         - name: NODE_ENV
           value: "production"

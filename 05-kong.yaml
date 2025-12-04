@@ -102,6 +102,8 @@ spec:
           ports:
             - containerPort: 8000 # Proxy
             - containerPort: 8001 # Admin
+          securityContext:
+            readOnlyRootFilesystem: true
           env:
             - name: KONG_DATABASE
               value: "off"

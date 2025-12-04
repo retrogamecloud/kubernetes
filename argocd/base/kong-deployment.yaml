@@ -33,6 +33,8 @@ spec:
         - containerPort: 8444
           name: admin-ssl
           protocol: TCP
+        securityContext:
+          readOnlyRootFilesystem: true
         env:
         - name: KONG_DATABASE
           value: "off"
