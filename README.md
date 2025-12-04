@@ -1,10 +1,10 @@
-# 🚀 Retro Game Hub - Despliegue con GitOps (Argo CD)
+# Retro Game Hub - Despliegue con GitOps (Argo CD)
 
 Bienvenido a **Retro Game Hub**, una plataforma web para jugar juegos clásicos de DOS directamente en tu navegador. Este proyecto utiliza una arquitectura moderna basada en microservicios, desplegada en Kubernetes y gestionada mediante **GitOps con Argo CD**.
 
 ---
 
-## 📖 Descripción del Repositorio
+## Descripción del Repositorio
 
 Este repositorio contiene todos los manifiestos de Kubernetes (.yaml) necesarios para desplegar RetroGameCloud en clusters locales (Minikube) o en AWS EKS (Elastic Kubernetes Service). 
 
@@ -28,24 +28,24 @@ Este repositorio contiene todos los manifiestos de Kubernetes (.yaml) necesarios
 
 ---
 
-## 📋 Tabla de Contenidos
+## Tabla de Contenidos
 
-- [Descripción del Repositorio](#-descripción-del-repositorio)
-- [Stack Tecnológico](#-stack-tecnológico)
-- [Arquitectura de Microservicios](#-arquitectura-de-microservicios)
-- [Prerrequisitos](#-prerrequisitos)
-- [Imágenes Docker Utilizadas](#-imágenes-docker-utilizadas)
-- [Despliegue con Argo CD](#-despliegue-con-argo-cd-gitops)
-- [Acceso a la Aplicación](#-acceso-a-la-aplicación)
-- [Actualización de Imágenes](#-actualización-de-imágenes)
-- [Verificación y Pruebas](#-verificación-y-pruebas)
-- [Solución de Problemas](#-solución-de-problemas)
-- [Limpieza](#-limpieza)
-- [Recursos](#-recursos)
+- [Descripción del Repositorio](#descripción-del-repositorio)
+- [Stack Tecnológico](#stack-tecnológico)
+- [Arquitectura de Microservicios](#arquitectura-de-microservicios)
+- [Prerrequisitos](#prerrequisitos)
+- [Imágenes Docker Utilizadas](#imágenes-docker-utilizadas)
+- [Despliegue con Argo CD](#despliegue-con-argo-cd-gitops)
+- [Acceso a la Aplicación](#acceso-a-la-aplicación)
+- [Actualización de Imágenes](#actualización-de-imágenes)
+- [Verificación y Pruebas](#verificación-y-pruebas)
+- [Solución de Problemas](#solución-de-problemas)
+- [Limpieza](#limpieza)
+- [Recursos](#recursos)
 
 ---
 
-## 📦 Stack Tecnológico
+## Stack Tecnológico
 
 ### Orquestación y Container
 
@@ -94,6 +94,10 @@ Este repositorio contiene todos los manifiestos de Kubernetes (.yaml) necesarios
 | **AWS RDS** | Base de datos relacional gestionada (alternativa a BD en K8s) |
 | **AWS CloudWatch** | Logs y monitoreo centralizado |
 
+### Secrets en AWS Secrets Manager
+
+> **IMPORTANTE:** Todos los secrets del proyecto (credenciales, API keys, contraseñas, certificados, tokens) se almacenan **exclusivamente en AWS Secrets Manager** y **NO están en este repositorio**. Los manifiestos de Kubernetes utilizan referencias seguras a estos secrets mediante IAM e IRSA (IAM Roles for Service Accounts).
+
 ---
 
 El proyecto está compuesto por los siguientes servicios:
@@ -116,7 +120,7 @@ graph LR
 
 ---
 
-## 📋 Prerrequisitos
+## Prerrequisitos
 
 Antes de comenzar, asegúrate de tener instalado:
 
@@ -130,7 +134,7 @@ Antes de comenzar, asegúrate de tener instalado:
 
 ---
 
-## 📝 Imágenes Docker Utilizadas
+## Imágenes Docker Utilizadas
 
 Este proyecto utiliza imágenes alojadas en **GitHub Container Registry (GHCR)**. Todas las imágenes requieren autenticación para descargarlas.
 
@@ -157,7 +161,7 @@ Cada imagen se publica con múltiples tags:
 
 ---
 
-## 🚀 Despliegue con Argo CD (GitOps)
+## Despliegue con Argo CD (GitOps)
 
 GitOps es una metodología donde:
 1. El **estado deseado** de tu infraestructura está en Git
@@ -222,7 +226,7 @@ kubectl port-forward svc/argocd-server -n argocd 8080:443 --address=0.0.0.0
 
 En la interfaz de Argo CD:
 
-1. Ve a **Settings** (⚙️) → **Repositories**
+1. Ve a **Settings** → **Repositories**
 2. Haz clic en **Connect Repo**
 3. Configura:
    - **Method**: `HTTPS`
@@ -308,7 +312,7 @@ kubectl get pods -n retrogamecloud
 
 ---
 
-## 🌐 Acceso a la Aplicación
+## Acceso a la Aplicación
 
 Una vez que todos los pods estén en estado `Running`, necesitas configurar port-forwarding para acceder a la aplicación desde tu navegador.
 
@@ -349,10 +353,10 @@ kubectl port-forward -n retrogamecloud service/backend-service 3000:3000 --addre
 
 ¡Listo! Abre tu navegador y accede a:
 
-- 🎮 **Aplicación Principal (Frontend)**: http://localhost:8081
-- 🚪 **API Gateway (Kong)**: http://localhost:8000
-- 📦 **CDN (Assets/Juegos)**: http://localhost:8086
-- 🔌 **Backend API Directo**: http://localhost:3000
+- **Aplicación Principal (Frontend)**: http://localhost:8081
+- **API Gateway (Kong)**: http://localhost:8000
+- **CDN (Assets/Juegos)**: http://localhost:8086
+- **Backend API Directo**: http://localhost:3000
 
 > [!NOTE]
 > La aplicación principal está en el puerto **8081**. Los otros puertos son para acceso directo a servicios específicos.
@@ -375,7 +379,7 @@ curl http://localhost:3000/health
 
 ---
 
-## 🔄 Actualización de Imágenes
+## Actualización de Imágenes
 
 Las imágenes se actualizan **automáticamente** mediante CI/CD con GitHub Actions.
 
@@ -481,7 +485,7 @@ git push
 
 ---
 
-## 🔍 Verificación y Pruebas
+## Verificación y Pruebas
 
 ### Probar Endpoints de la API
 
@@ -553,7 +557,7 @@ kubectl run -it --rm debug --image=curlimages/curl --restart=Never -n retrogamec
 
 ---
 
-## 🐛 Solución de Problemas
+## Solución de Problemas
 
 ### Problema: Pods no Inician
 
@@ -743,7 +747,7 @@ kubectl get pods -n retrogamecloud -l app=postgres
 
 ---
 
-## 🧹 Limpieza
+## Limpieza
 
 ### Eliminar la Aplicación
 
@@ -795,7 +799,7 @@ docker image prune -a
 
 ---
 
-## 📚 Recursos
+## Recursos
 
 ### Documentación Oficial
 
@@ -820,15 +824,9 @@ docker image prune -a
 
 ---
 
-## 📄 Licencia
+## Licencia
 
 Este proyecto es parte de un ejercicio educativo del bootcamp **KC12 DevOps**.
-
----
-
-## 🤝 Contribuciones
-
-Este es un proyecto privado de práctica educativa. Para cambios o mejoras, coordina directamente con el equipo.
 
 ---
 
@@ -836,7 +834,7 @@ Este es un proyecto privado de práctica educativa. Para cambios o mejoras, coor
 
 ---
 
-## 📝 Guía Rápida de Comandos
+## Guía Rápida de Comandos
 
 ### Comandos Esenciales
 
@@ -919,7 +917,7 @@ minikube delete
 
 ---
 
-## 🚀 Despliegue en AWS EKS
+## Despliegue en AWS EKS
 
 Para desplegar en un cluster EKS en producción, sigue estos pasos:
 
@@ -1107,7 +1105,7 @@ kubectl get ingress -n retrogamecloud
 
 ---
 
-## 📊 Monitoreo
+## Monitoreo
 
 ### Prometheus + Grafana
 
@@ -1174,7 +1172,7 @@ kubectl apply -f alertmanager-config.yaml -n monitoring
 
 ---
 
-## 🔄 Actualización de Imágenes
+## Actualización de Imágenes
 
 ### Rolling Update Automático
 
@@ -1246,7 +1244,7 @@ kubectl delete deployment backend-canary -n retrogamecloud
 
 ---
 
-## 🔄 Rollback & Limpieza
+## Rollback & Limpieza
 
 ### Rollback Completo de Aplicación
 
@@ -1294,7 +1292,7 @@ kubectl exec -it postgres-0 -n retrogamecloud -- \
 
 ---
 
-## 💰 Costos AWS
+## Costos AWS
 
 Ver: [infrastructure/README.md#costos-aws](./../infrastructure/README.md#costos-aws)
 
@@ -1310,7 +1308,33 @@ Ver: [infrastructure/README.md#costos-aws](./../infrastructure/README.md#costos-
 
 ---
 
-## 📚 Secretos & Seguridad
+## Pipeline CI/CD
+
+Este repositorio implementa validaciones automáticas mediante GitHub Actions para asegurar la integridad y seguridad de los manifiestos Kubernetes.
+
+### Validaciones Automáticas
+
+Cada vez que haces un push o abres un Pull Request, se ejecutan automáticamente:
+
+✅ **Validación YAML:** Kube-score y kubeval verifican sintaxis de manifiestos  
+✅ **Escaneo de Vulnerabilidades:** Trivy valida manifiestos y detecta problemas de seguridad  
+✅ **Seguridad:** Network Policies, RBAC y Pod Security Standards validados  
+✅ **Análisis Estático:** SonarCloud detecta misconfigurations y issues  
+✅ **Limpieza:** Eliminación automática de ramas antiguas (> 30 días)  
+
+### Workflows Disponibles
+
+| Workflow | Trigger | Descripción |
+|---|---|---|
+| **ci.yml** | Push a `main`, PR | Validación de manifiestos y escaneos de seguridad |
+| **delete-old-branchs.yml** | Manual (workflow_dispatch) | Limpia ramas automáticas > 30 días |
+| **dependabot.yml** | Scheduled (diario) | Mantener dependencias actualizadas |
+
+**Documentación detallada:** Ver [`.github/README-WF.md`](./.github/README-WF.md) para más información sobre cada workflow, triggers, variables y secrets.
+
+---
+
+## Secretos & Seguridad
 
 Ver: [SECRETS-STRATEGY.md](./../.github/docs/SECRETS-STRATEGY.md)
 
@@ -1322,12 +1346,19 @@ Ver: [SECRETS-STRATEGY.md](./../.github/docs/SECRETS-STRATEGY.md)
 
 ---
 
-## 📞 Soporte
+## Documentación de Workflows
 
-- 📖 [Kubernetes Docs](https://kubernetes.io/docs/)
-- 🔄 [ArgoCD Docs](https://argo-cd.readthedocs.io/)
-- 💬 [Documentación General](./../README.md)
-- ☁️ [Infrastructure](./../infrastructure/README.md)
+- **Workflows CI/CD:** [.github/README-WF.md](./.github/README-WF.md)
+- **Documentación General:** [/README.md](/../README.md)
+- **Kubernetes Docs:** https://kubernetes.io/docs/
+- **ArgoCD Docs:** https://argo-cd.readthedocs.io/
+
+### Repositorios Relacionados
+- [Backend](https://github.com/retrogamecloud/backend/blob/main/README.md)
+- [Frontend](https://github.com/retrogamecloud/frontend/blob/main/README.md)
+- [Kong Gateway](https://github.com/retrogamecloud/kong/blob/main/README.md)
+- [Infrastructure](https://github.com/retrogamecloud/infrastructure)
+- [Documentación Centralizada](https://github.com/retrogamecloud/docs)
 
 ---
 
