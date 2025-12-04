@@ -130,9 +130,9 @@ spec:
     spec:
       securityContext:
         runAsNonRoot: true
-        runAsUser: 999
-        runAsGroup: 999
-        fsGroup: 999
+        runAsUser: 10000
+        runAsGroup: 10001
+        fsGroup: 10002
         seccompProfile:
           type: RuntimeDefault
       containers:
