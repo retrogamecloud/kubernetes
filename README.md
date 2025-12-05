@@ -1359,9 +1359,3 @@ Ver: [SECRETS-STRATEGY.md](./../.github/docs/SECRETS-STRATEGY.md)
 - [Kong Gateway](https://github.com/retrogamecloud/kong/blob/main/README.md)
 - [Infrastructure](https://github.com/retrogamecloud/infrastructure)
 - [Documentación Centralizada](https://github.com/retrogamecloud/docs)
-
----
-
-**Última actualización:** 1 de diciembre de 2025  
-**Versión:** 1.5  
-**Mantenedor:** RetroGameCloud DevOps Team
