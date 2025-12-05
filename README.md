@@ -1,25 +1,104 @@
-# 🚀 Retro Game Hub - Despliegue con GitOps (Argo CD)
+# Retro Game Hub - Despliegue con GitOps (Argo CD)
 
 Bienvenido a **Retro Game Hub**, una plataforma web para jugar juegos clásicos de DOS directamente en tu navegador. Este proyecto utiliza una arquitectura moderna basada en microservicios, desplegada en Kubernetes y gestionada mediante **GitOps con Argo CD**.
 
 ---
 
-## 📖 Tabla de Contenidos
+## Descripción del Repositorio
 
-- [Arquitectura de Microservicios](#-arquitectura-de-microservicios)
-- [Prerrequisitos](#-prerrequisitos)
-- [Imágenes Docker Utilizadas](#-imágenes-docker-utilizadas)
-- [Despliegue con Argo CD](#-despliegue-con-argo-cd-gitops)
-- [Acceso a la Aplicación](#-acceso-a-la-aplicación)
-- [Actualización de Imágenes](#-actualización-de-imágenes)
-- [Verificación y Pruebas](#-verificación-y-pruebas)
-- [Solución de Problemas](#-solución-de-problemas)
-- [Limpieza](#-limpieza)
-- [Recursos](#-recursos)
+Este repositorio contiene todos los manifiestos de Kubernetes (.yaml) necesarios para desplegar RetroGameCloud en clusters locales (Minikube) o en AWS EKS (Elastic Kubernetes Service). 
+
+**Características principales:**
+- ✅ Manifiestos YAML para Backend, Frontend, Kong Gateway, CDN y PostgreSQL
+- ✅ Configuración GitOps con Argo CD para despliegue automático desde Git
+- ✅ Monitoreo completo con Prometheus + Grafana + AlertManager
+- ✅ Auto-escalado inteligente con Karpenter
+- ✅ Respaldos automáticos de base de datos
+- ✅ Validación de seguridad (RBAC, Network Policies, Sealed Secrets)
+- ✅ Integración con AWS Secrets Manager y IAM
+
+**Servicios orquestados:**
+1. **Backend API** - Node.js/Express, autenticación JWT, gestión de usuarios y puntuaciones
+2. **Frontend** - Servidor HTTP con interfaz web responsiva
+3. **Kong Gateway** - API Gateway con rate-limiting y CORS
+4. **CDN** - Nginx para servir assets estáticos (juegos .jsdos, imágenes)
+5. **PostgreSQL** - Base de datos relacional con persistencia multi-AZ
+6. **ArgoCD** - GitOps para sincronización automática desde Git
+7. **Prometheus + Grafana** - Monitoreo y visualización de métricas
 
 ---
 
-## 🎮 Arquitectura de Microservicios
+## Tabla de Contenidos
+
+- [Descripción del Repositorio](#descripción-del-repositorio)
+- [Stack Tecnológico](#stack-tecnológico)
+- [Arquitectura de Microservicios](#arquitectura-de-microservicios)
+- [Prerrequisitos](#prerrequisitos)
+- [Imágenes Docker Utilizadas](#imágenes-docker-utilizadas)
+- [Despliegue con Argo CD](#despliegue-con-argo-cd-gitops)
+- [Acceso a la Aplicación](#acceso-a-la-aplicación)
+- [Actualización de Imágenes](#actualización-de-imágenes)
+- [Verificación y Pruebas](#verificación-y-pruebas)
+- [Solución de Problemas](#solución-de-problemas)
+- [Limpieza](#limpieza)
+- [Recursos](#recursos)
+
+---
+
+## Stack Tecnológico
+
+### Orquestación y Container
+
+| Componente | Versión | Descripción |
+|---|---|---|
+| **Kubernetes** | 1.34 | Orquestación de contenedores |
+| **Minikube** | 1.37.0+ | Cluster local para desarrollo |
+| **Docker** | 20.10+ | Container runtime |
+| **kubectl** | 1.34+ | CLI para Kubernetes |
+
+### GitOps y Automatización
+
+| Componente | Versión | Descripción |
+|---|---|---|
+| **Argo CD** | v2.10+ | GitOps deployment automation |
+| **Karpenter** | Latest | Auto-scaling inteligente de nodos |
+| **Sealed Secrets** | Latest | Encriptación de secretos en Git |
+
+### Monitoreo y Observabilidad
+
+| Componente | Versión | Descripción |
+|---|---|---|
+| **Prometheus** | Latest | Recolección de métricas |
+| **Grafana** | Latest | Visualización de dashboards |
+| **AlertManager** | Latest | Gestión y enrutamiento de alertas |
+| **kube-state-metrics** | Latest | Métricas de estado de K8s |
+| **node-exporter** | Latest | Métricas de nodos |
+
+### Aplicaciones
+
+| Componente | Versión | Descripción |
+|---|---|---|
+| **Backend** | Latest | API Node.js/Express |
+| **Frontend** | Latest | Aplicación web HTML/CSS/JS |
+| **Kong Gateway** | 3.3-alpine | API Gateway y LB |
+| **PostgreSQL** | 15-alpine | Base de datos relacional |
+| **Nginx CDN** | Latest | Servidor de assets estáticos |
+
+### Integración con AWS
+
+| Servicio | Descripción |
+|---|---|
+| **AWS EKS** | Kubernetes gestionado en AWS |
+| **AWS Secrets Manager** | Gestión centralizada de secretos |
+| **AWS IAM** | Autenticación y autorización |
+| **AWS RDS** | Base de datos relacional gestionada (alternativa a BD en K8s) |
+| **AWS CloudWatch** | Logs y monitoreo centralizado |
+
+### Secrets en AWS Secrets Manager
+
+> **IMPORTANTE:** Todos los secrets del proyecto (credenciales, API keys, contraseñas, certificados, tokens) se almacenan **exclusivamente en AWS Secrets Manager** y **NO están en este repositorio**. Los manifiestos de Kubernetes utilizan referencias seguras a estos secrets mediante IAM e IRSA (IAM Roles for Service Accounts).
+
+---
 
 El proyecto está compuesto por los siguientes servicios:
 
@@ -41,7 +120,7 @@ graph LR
 
 ---
 
-## 📋 Prerrequisitos
+## Prerrequisitos
 
 Antes de comenzar, asegúrate de tener instalado:
 
@@ -55,7 +134,7 @@ Antes de comenzar, asegúrate de tener instalado:
 
 ---
 
-## 📝 Imágenes Docker Utilizadas
+## Imágenes Docker Utilizadas
 
 Este proyecto utiliza imágenes alojadas en **GitHub Container Registry (GHCR)**. Todas las imágenes requieren autenticación para descargarlas.
 
@@ -82,7 +161,7 @@ Cada imagen se publica con múltiples tags:
 
 ---
 
-## 🚀 Despliegue con Argo CD (GitOps)
+## Despliegue con Argo CD (GitOps)
 
 GitOps es una metodología donde:
 1. El **estado deseado** de tu infraestructura está en Git
@@ -147,7 +226,7 @@ kubectl port-forward svc/argocd-server -n argocd 8080:443 --address=0.0.0.0
 
 En la interfaz de Argo CD:
 
-1. Ve a **Settings** (⚙️) → **Repositories**
+1. Ve a **Settings** → **Repositories**
 2. Haz clic en **Connect Repo**
 3. Configura:
    - **Method**: `HTTPS`
@@ -233,7 +312,7 @@ kubectl get pods -n retrogamecloud
 
 ---
 
-## 🌐 Acceso a la Aplicación
+## Acceso a la Aplicación
 
 Una vez que todos los pods estén en estado `Running`, necesitas configurar port-forwarding para acceder a la aplicación desde tu navegador.
 
@@ -274,10 +353,10 @@ kubectl port-forward -n retrogamecloud service/backend-service 3000:3000 --addre
 
 ¡Listo! Abre tu navegador y accede a:
 
-- 🎮 **Aplicación Principal (Frontend)**: http://localhost:8081
-- 🚪 **API Gateway (Kong)**: http://localhost:8000
-- 📦 **CDN (Assets/Juegos)**: http://localhost:8086
-- 🔌 **Backend API Directo**: http://localhost:3000
+- **Aplicación Principal (Frontend)**: http://localhost:8081
+- **API Gateway (Kong)**: http://localhost:8000
+- **CDN (Assets/Juegos)**: http://localhost:8086
+- **Backend API Directo**: http://localhost:3000
 
 > [!NOTE]
 > La aplicación principal está en el puerto **8081**. Los otros puertos son para acceso directo a servicios específicos.
@@ -300,7 +379,7 @@ curl http://localhost:3000/health
 
 ---
 
-## 🔄 Actualización de Imágenes
+## Actualización de Imágenes
 
 Las imágenes se actualizan **automáticamente** mediante CI/CD con GitHub Actions.
 
@@ -406,7 +485,7 @@ git push
 
 ---
 
-## 🔍 Verificación y Pruebas
+## Verificación y Pruebas
 
 ### Probar Endpoints de la API
 
@@ -478,7 +557,7 @@ kubectl run -it --rm debug --image=curlimages/curl --restart=Never -n retrogamec
 
 ---
 
-## 🐛 Solución de Problemas
+## Solución de Problemas
 
 ### Problema: Pods no Inician
 
@@ -668,7 +747,7 @@ kubectl get pods -n retrogamecloud -l app=postgres
 
 ---
 
-## 🧹 Limpieza
+## Limpieza
 
 ### Eliminar la Aplicación
 
@@ -720,7 +799,7 @@ docker image prune -a
 
 ---
 
-## 📚 Recursos
+## Recursos
 
 ### Documentación Oficial
 
@@ -745,19 +824,9 @@ docker image prune -a
 
 ---
 
-## 📄 Licencia
+## Licencia
 
 Este proyecto es parte de un ejercicio educativo del bootcamp **KC12 DevOps**.
-
----
-
-## 🤝 Contribuciones
-
-Si encuentras algún problema o tienes sugerencias:
-
-1. Abre un issue en el repositorio
-2. Describe el problema o mejora
-3. Si es posible, incluye logs y pasos para reproducir
 
 ---
 
@@ -765,7 +834,7 @@ Si encuentras algún problema o tienes sugerencias:
 
 ---
 
-## 📝 Guía Rápida de Comandos
+## Guía Rápida de Comandos
 
 ### Comandos Esenciales
 
@@ -845,3 +914,454 @@ minikube delete
 > 3. Espera a que todos los pods estén `Running`
 > 4. Accede a la aplicación en http://localhost:8081
 > 5. ¡Disfruta! 🎮
+
+---
+
+## Despliegue en AWS EKS
+
+Para desplegar en un cluster EKS en producción, sigue estos pasos:
+
+### Paso 1: Crear Cluster EKS
+
+Ver: [infrastructure/README.md](./../infrastructure/README.md)
+
+```bash
+cd infrastructure/terraform
+
+# Configurar variables
+cat terraform.tfvars
+# cluster_name = "retrogame-cluster"
+# cluster_version = "1.34"
+# aws_region = "eu-west-1"
+
+# Desplegar
+terraform init
+terraform plan -out=tfplan
+terraform apply tfplan
+
+# Esperar 20-30 minutos
+# El cluster EKS se crea automáticamente
+```
+
+### Paso 2: Configurar kubeconfig
+
+```bash
+# Conectar kubectl al cluster EKS
+aws eks update-kubeconfig \
+  --name retrogame-cluster \
+  --region eu-west-1
+
+# Verificar conexión
+kubectl get nodes
+# Debería listar 2-10 nodos
+
+# Listar todos los pods
+kubectl get pods -A
+```
+
+### Paso 3: Instalar ArgoCD
+
+```bash
+# Crear namespace
+kubectl create namespace argocd
+
+# Instalar ArgoCD
+kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
+
+# Esperar a que pods estén ready
+kubectl rollout status deployment/argocd-server -n argocd
+kubectl rollout status deployment/argocd-repo-server -n argocd
+
+# Obtener contraseña
+kubectl -n argocd get secret argocd-initial-admin-secret \
+  -o jsonpath="{.data.password}" | base64 -d; echo
+
+# Acceder a ArgoCD
+kubectl port-forward svc/argocd-server -n argocd 8080:443
+# https://localhost:8080
+# Usuario: admin
+# Contraseña: (la que obtuviste arriba)
+```
+
+### Paso 4: Crear namespace y secretos
+
+```bash
+# Crear namespace
+kubectl create namespace retrogamecloud
+
+# Crear secretos desde AWS Secrets Manager
+aws secretsmanager get-secret-value \
+  --secret-id retrogame/db-password \
+  --region eu-west-1 \
+  --query SecretString \
+  --output text
+
+# Crear secret en K8s
+kubectl create secret generic postgres-secret \
+  -n retrogamecloud \
+  --from-literal=password='<contraseña-db>'
+
+# Secret para JWT
+kubectl create secret generic jwt-secret \
+  -n retrogamecloud \
+  --from-literal=secret='<tu-jwt-secret>'
+
+# Verificar
+kubectl get secrets -n retrogamecloud
+```
+
+### Paso 5: Desplegar Aplicación via ArgoCD
+
+```bash
+# Aplicar manifests de K8s
+kubectl apply -f kubernetes/00-namespace.yaml
+kubectl apply -f kubernetes/01-postgres.yaml
+kubectl apply -f kubernetes/02-backend.yaml
+kubectl apply -f kubernetes/03-cdn.yaml
+kubectl apply -f kubernetes/04-frontend.yaml
+kubectl apply -f kubernetes/05-kong.yaml
+
+# O usar ArgoCD Application
+cat > argocd-app.yaml << EOF
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: retrogamecloud
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/retrogamecloud/kubernetes.git
+    targetRevision: main
+    path: kubernetes
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: retrogamecloud
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+    - CreateNamespace=true
+EOF
+
+kubectl apply -f argocd-app.yaml
+
+# Sincronizar (esperar a que todos los pods estén Running)
+argocd app sync retrogamecloud
+```
+
+### Paso 6: Configurar Ingress con ALB
+
+```bash
+# Instalar AWS Load Balancer Controller
+helm repo add eks https://aws.github.io/eks-charts
+helm repo update
+helm install aws-load-balancer-controller eks/aws-load-balancer-controller \
+  -n kube-system \
+  --set clusterName=retrogame-cluster
+
+# Crear Ingress
+cat > ingress.yaml << EOF
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: retrogame-ingress
+  namespace: retrogamecloud
+  annotations:
+    kubernetes.io/ingress.class: alb
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+spec:
+  rules:
+  - host: retrogamehub.games
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: kong-service
+            port:
+              number: 8000
+  - host: api.retrogamehub.games
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: backend-service
+            port:
+              number: 3000
+EOF
+
+kubectl apply -f ingress.yaml
+
+# Obtener ALB URL
+kubectl get ingress -n retrogamecloud
+# Copiar HOSTS value en Route53
+```
+
+---
+
+## Monitoreo
+
+### Prometheus + Grafana
+
+```bash
+# Instalar Prometheus
+helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+helm install prometheus prometheus-community/kube-prometheus-stack \
+  -n monitoring \
+  --create-namespace
+
+# Acceder a Prometheus
+kubectl port-forward -n monitoring svc/prometheus-kube-prometheus-prometheus 9090:9090
+
+# Acceder a Grafana
+kubectl port-forward -n monitoring svc/prometheus-grafana 3000:80
+# Usuario: admin
+# Contraseña: prom-operator
+
+# Ver métricas
+# CPU: node_cpu_seconds_total
+# Memoria: node_memory_MemAvailable_bytes
+# Pods: kubelet_running_pods
+```
+
+### CloudWatch Monitoring
+
+```bash
+# Instalar CloudWatch Container Insights
+ClusterName=retrogame-cluster
+RegionName=eu-west-1
+FluentBitHttpPort='2020'
+FluentBitReadFromHead='Off'
+[[ ${FluentBitReadFromHead} = 'On' ]] && FluentBitReadFromTail='Off'|| FluentBitReadFromTail='On'
+[[ -z ${FluentBitHttpPort} ]] && FluentBitHttpPort='2020'
+
+curl https://raw.githubusercontent.com/aws-samples/amazon-cloudwatch-container-insights/latest/k8s-deployment-manifest-templates/deployment-windows.json | \
+  sed "s/{{cluster_name}}/${ClusterName}/;s/{{region_name}}/${RegionName}/;s/{{http_server_toggle}}/${ENABLE_FLUENT_BIT_HTTP_SERVER}/;s/{{http_server_port}}/${FluentBitHttpPort}/;s/{{read_from_head}}/${FluentBitReadFromHead}/;s/{{read_from_tail}}/${FluentBitReadFromTail}/;" | \
+  kubectl apply -f -
+
+# Ver logs en CloudWatch
+aws logs tail /aws/containerinsights/retrogame-cluster/performance --follow
+```
+
+### Alertas
+
+```bash
+# Crear AlertManager ConfigMap
+cat > alertmanager-config.yaml << EOF
+global:
+  resolve_timeout: 5m
+
+route:
+  receiver: 'default'
+  group_by: ['alertname', 'cluster', 'service']
+
+receivers:
+- name: 'default'
+  # Configurar destino de alertas según tu infraestructura
+  # (email, Slack, webhook, etc.)
+EOF
+
+kubectl apply -f alertmanager-config.yaml -n monitoring
+```
+
+---
+
+## Actualización de Imágenes
+
+### Rolling Update Automático
+
+```bash
+# Actualizar imagen del backend
+kubectl set image deployment/backend \
+  backend=ghcr.io/retrogamecloud/backend:v1.2.0 \
+  -n retrogamecloud
+
+# Verificar rollout
+kubectl rollout status deployment/backend -n retrogamecloud
+
+# Ver histórico de rollouts
+kubectl rollout history deployment/backend -n retrogamecloud
+```
+
+### Rollback a Versión Anterior
+
+```bash
+# Deshacer último rollout
+kubectl rollout undo deployment/backend -n retrogamecloud
+
+# Rollback a revisión específica
+kubectl rollout undo deployment/backend --to-revision=2 -n retrogamecloud
+
+# Verificar
+kubectl rollout status deployment/backend -n retrogamecloud
+```
+
+### Estrategia Canary Deployment
+
+```bash
+# Crear 2 deployments: stable + canary
+cat > backend-canary.yaml << EOF
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend-canary
+  namespace: retrogamecloud
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: backend
+      version: canary
+  template:
+    metadata:
+      labels:
+        app: backend
+        version: canary
+    spec:
+      containers:
+      - name: backend
+        image: ghcr.io/retrogamecloud/backend:v1.3.0-rc1
+        # ... resto de config
+EOF
+
+# Aplicar
+kubectl apply -f backend-canary.yaml
+
+# Monitorear 10-15 minutos en canary
+# Si todo funciona bien, actualizar producción
+kubectl patch deployment backend \
+  -p '{"spec":{"template":{"spec":{"containers":[{"name":"backend","image":"ghcr.io/retrogamecloud/backend:v1.3.0"}]}}}}'
+
+# Limpiar canary
+kubectl delete deployment backend-canary -n retrogamecloud
+```
+
+---
+
+## Rollback & Limpieza
+
+### Rollback Completo de Aplicación
+
+```bash
+# Deshacer último sync de ArgoCD
+argocd app rollback retrogamecloud latest
+
+# O rollback a revisión anterior
+argocd app rollback retrogamecloud 1
+
+# Sincronizar
+argocd app sync retrogamecloud
+
+# Esperar a que pods estén running
+kubectl rollout status deployment/backend -n retrogamecloud
+kubectl rollout status deployment/frontend -n retrogamecloud
+```
+
+### Eliminar Namespace
+
+```bash
+# CUIDADO: Elimina TODOS los recursos
+
+kubectl delete namespace retrogamecloud
+
+# Esperar a que se eliminen
+kubectl get ns
+
+# Eliminar ArgoCD
+kubectl delete namespace argocd
+```
+
+### Restaurar de Backup
+
+```bash
+# Backup de BD
+kubectl exec -it postgres-0 -n retrogamecloud -- \
+  pg_dump -U postgres retrogamecloud > backup.sql
+
+# Restaurar
+kubectl cp backup.sql postgres-0:/tmp/ -n retrogamecloud
+kubectl exec -it postgres-0 -n retrogamecloud -- \
+  psql -U postgres retrogamecloud < /tmp/backup.sql
+```
+
+---
+
+## Costos AWS
+
+Ver: [infrastructure/README.md#costos-aws](./../infrastructure/README.md#costos-aws)
+
+| Servicio | Estimado/mes |
+|----------|-------------|
+| EKS | $73 |
+| EC2 (Nodos) | $30-120 |
+| RDS (PostgreSQL) | $28-85 |
+| ALB | $16 |
+| NAT Gateway | $10-32 |
+| Otros | $10-60 |
+| **Total** | **~$166-206 (dev)** / **~$401-601 (prod)** |
+
+---
+
+## Pipeline CI/CD
+
+Este repositorio implementa validaciones automáticas mediante GitHub Actions para asegurar la integridad y seguridad de los manifiestos Kubernetes.
+
+### Validaciones Automáticas
+
+Cada vez que haces un push o abres un Pull Request, se ejecutan automáticamente:
+
+✅ **Validación YAML:** Kube-score y kubeval verifican sintaxis de manifiestos  
+✅ **Escaneo de Vulnerabilidades:** Trivy valida manifiestos y detecta problemas de seguridad  
+✅ **Seguridad:** Network Policies, RBAC y Pod Security Standards validados  
+✅ **Análisis Estático:** SonarCloud detecta misconfigurations y issues  
+✅ **Limpieza:** Eliminación automática de ramas antiguas (> 30 días)  
+
+### Workflows Disponibles
+
+| Workflow | Trigger | Descripción |
+|---|---|---|
+| **ci.yml** | Push a `main`, PR | Validación de manifiestos y escaneos de seguridad |
+| **delete-old-branchs.yml** | Manual (workflow_dispatch) | Limpia ramas automáticas > 30 días |
+| **dependabot.yml** | Scheduled (diario) | Mantener dependencias actualizadas |
+
+**Documentación detallada:** Ver [`.github/README-WF.md`](./.github/README-WF.md) para más información sobre cada workflow, triggers, variables y secrets.
+
+---
+
+## Secretos & Seguridad
+
+Ver: [SECRETS-STRATEGY.md](./../.github/docs/SECRETS-STRATEGY.md)
+
+**En Kubernetes:**
+- `kubectl create secret generic` para credenciales
+- `sealed-secrets` para encriptación en git
+- AWS Secrets Manager para gestión centralizada
+- Rotación automática de credenciales
+
+---
+
+## Documentación de Workflows
+
+- **Workflows CI/CD:** [.github/README-WF.md](./.github/README-WF.md)
+- **Documentación General:** [/README.md](/../README.md)
+- **Kubernetes Docs:** https://kubernetes.io/docs/
+- **ArgoCD Docs:** https://argo-cd.readthedocs.io/
+
+### Repositorios Relacionados
+- [Backend](https://github.com/retrogamecloud/backend/blob/main/README.md)
+- [Frontend](https://github.com/retrogamecloud/frontend/blob/main/README.md)
+- [Kong Gateway](https://github.com/retrogamecloud/kong/blob/main/README.md)
+- [Infrastructure](https://github.com/retrogamecloud/infrastructure)
+- [Documentación Centralizada](https://github.com/retrogamecloud/docs)
+
+---
+
+**Última actualización:** 1 de diciembre de 2025  
+**Versión:** 1.5  
+**Mantenedor:** RetroGameCloud DevOps Team
