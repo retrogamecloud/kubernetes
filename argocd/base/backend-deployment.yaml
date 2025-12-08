@@ -27,7 +27,7 @@ spec:
           type: RuntimeDefault
       containers:
       - name: backend
-        image: retrogamehub/backend:v1.0.0
+        image: retrogamehub/backend:sha-f331fda
         imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 3000
