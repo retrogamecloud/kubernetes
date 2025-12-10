@@ -23,7 +23,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: frontend
-          image: retrogamehub/frontend:v1.0.0
+          image: retrogamehub/frontend:sha-1bab4c0
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
