@@ -1336,8 +1336,6 @@ Cada vez que haces un push o abres un Pull Request, se ejecutan automáticamente
 
 ## Secretos & Seguridad
 
-Ver: [SECRETS-STRATEGY.md](./../.github/docs/SECRETS-STRATEGY.md)
-
 **En Kubernetes:**
 - `kubectl create secret generic` para credenciales
 - `sealed-secrets` para encriptación en git
@@ -1349,7 +1347,7 @@ Ver: [SECRETS-STRATEGY.md](./../.github/docs/SECRETS-STRATEGY.md)
 ## Documentación de Workflows
 
 - **Workflows CI/CD:** [.github/README-WF.md](./.github/README-WF.md)
-- **Documentación General:** [/README.md](/../README.md)
+- **README general:** [/README.md](/../README.md)
 - **Kubernetes Docs:** https://kubernetes.io/docs/
 - **ArgoCD Docs:** https://argo-cd.readthedocs.io/
 
