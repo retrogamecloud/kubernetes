@@ -28,7 +28,7 @@ spec:
       # Init container 1: Copiar archivos de la imagen al volumen compartido
       initContainers:
       - name: copy-files
-        image: retrogamehub/frontend:v1.0.0
+        image: retrogamehub/frontend:sha-1bab4c0
         command: ["sh", "-c", "cp -r /app/* /shared/ && cp -r /app/.[^.]* /shared/ 2>/dev/null || true && ls -la /shared"]
         securityContext:
           allowPrivilegeEscalation: false
@@ -83,7 +83,7 @@ spec:
       
       containers:
       - name: frontend
-        image: retrogamehub/frontend:v1.0.0
+        image: retrogamehub/frontend:sha-1bab4c0
         imagePullPolicy: Always
         ports:
         - containerPort: 8080
