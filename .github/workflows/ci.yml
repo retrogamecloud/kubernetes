@@ -114,7 +114,7 @@ jobs:
     
     - name: Upload Kubesec results
       if: always() && steps.kubesec_file_check.outputs.found == 'true'
-      uses: actions/upload-artifact@v5
+      uses: actions/upload-artifact@v6
       with:
         name: kubesec-results
         path: kubesec-results.json
