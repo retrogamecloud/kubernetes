@@ -30,7 +30,7 @@ jobs:
         version: 'v1.29.0'
     
     - name: Setup kind cluster
-      uses: helm/kind-action@v1.13.0
+      uses: helm/kind-action@v1.14.0
       with:
         cluster_name: validation-cluster
         wait: 30s
@@ -56,7 +56,7 @@ jobs:
       uses: actions/checkout@v6
     
     - name: Run Trivy vulnerability scanner for configs
-      uses: aquasecurity/trivy-action@0.33.1
+      uses: aquasecurity/trivy-action@0.34.1
       with:
         scan-type: 'config'
         scan-ref: '.'
@@ -76,7 +76,7 @@ jobs:
         category: 'trivy-config'
     
     - name: Run Trivy with table output
-      uses: aquasecurity/trivy-action@0.33.1
+      uses: aquasecurity/trivy-action@0.34.1
       with:
         scan-type: 'config'
         scan-ref: '.'
@@ -114,7 +114,7 @@ jobs:
     
     - name: Upload Kubesec results
       if: always() && steps.kubesec_file_check.outputs.found == 'true'
-      uses: actions/upload-artifact@v6
+      uses: actions/upload-artifact@v7
       with:
         name: kubesec-results
         path: kubesec-results.json
